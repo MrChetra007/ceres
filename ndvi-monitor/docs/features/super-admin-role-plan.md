@@ -1,6 +1,6 @@
 # Super-admin role — build plan
 
-**Status:** Phase A complete (migration generated) · Phase B complete (frontend shell) · Phase C complete (users & roles) · Phase D complete (subscriptions & billing) · Phase E complete (fields view/edit)
+**Status:** Phase A complete (migration generated) · Phase B complete (frontend shell) · Phase C complete (users & roles) · Phase D complete (subscriptions & billing) · Phase E complete (fields view/edit) · Phase F complete (alerts & worker)
 **Created:** 2026-12-11
 **Depends on:** `012_subscription_tiers.sql`, `014_aba_payway_integration.sql`, `019_roles_and_commune_summary.sql`, `023_lock_subscription_security.sql`
 **Next free migration:** `025_super_admin.sql`
@@ -150,7 +150,7 @@ language + sign-out) and stays mobile-safe.
 - [x] **Phase C — Users & roles:** `src/services/admin.js` wrappers + Users tab (search, pagination, role change with confirm; self-role locked).
 - [x] **Phase D — Subscriptions & billing:** plan table + `AdminSubscriptionModal` (tier/status/source/renewal/limits/AI) with per-user billing events + payments.
 - [x] **Phase E — Fields view/edit:** Fields tab (search/pagination) + `AdminFieldModal` (name/crop/dates/location/consent) + delete with confirm.
-- [ ] **Phase F — Alerts list + worker trigger.**
+- [x] **Phase F — Alerts list + worker trigger:** Alerts tab (search/pagination) + "Run alerts now" via `admin_trigger_alerts_worker` (pg_net + Vault).
 - [ ] **Phase G — Audit log UI.**
 - [ ] **Phase H — Verification, docs, rollout notes.**
 

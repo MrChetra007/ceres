@@ -281,6 +281,66 @@
         </div>
       </section>
 
+      <section v-else-if="tab === 'alerts'" class="admin-section">
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="ti ti-search"></i>
+            <input
+              v-model="alertsSearch"
+              :placeholder="t('admin.alerts.search')"
+              @input="onAlertsSearch"
+            />
+          </div>
+          <div class="admin-toolbar-actions">
+            <button class="admin-run-btn" :disabled="workerRunning" @click="runWorker">
+              <i class="ti ti-send"></i>{{ workerRunning ? t('admin.alerts.running') : t('admin.alerts.run') }}
+            </button>
+            <button class="admin-refresh" :disabled="alertsLoading" @click="loadAlerts">
+              <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="alertsLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="alertsError" class="admin-state error">
+          <span>{{ t('admin.alerts.error') }}</span>
+          <button class="admin-refresh" @click="loadAlerts">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!alerts.length" class="admin-state">{{ t('admin.alerts.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.alerts.when') }}</th>
+                <th>{{ t('admin.alerts.field') }}</th>
+                <th>{{ t('admin.alerts.owner') }}</th>
+                <th>{{ t('admin.alerts.status') }}</th>
+                <th>{{ t('admin.alerts.ndvi') }}</th>
+                <th>{{ t('admin.alerts.telegram') }}</th>
+                <th>{{ t('admin.alerts.message') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in alerts" :key="row.id">
+                <td class="mono">{{ formatDateTime(row.sent_at) }}</td>
+                <td>{{ row.field_name || '—' }}</td>
+                <td class="mono">{{ row.owner_email || '—' }}</td>
+                <td>{{ t(alertStatusKey(row.status)) }}</td>
+                <td class="mono">{{ row.ndvi_value != null ? Number(row.ndvi_value).toFixed(3) : '—' }}</td>
+                <td>{{ telegramText(row.telegram_sent) }}</td>
+                <td class="admin-msg" :title="row.message || ''">{{ row.message || '—' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="alertsTotal > alertsPageSize" class="admin-pager">
+          <button :disabled="alertsOffset === 0 || alertsLoading" @click="prevAlerts">←</button>
+          <span class="mono">{{ alertsPage }} / {{ alertsPages }}</span>
+          <button :disabled="alertsOffset + alertsPageSize >= alertsTotal || alertsLoading" @click="nextAlerts">→</button>
+        </div>
+      </section>
+
       <section v-else class="admin-section">
         <div class="admin-placeholder">
           <i class="ti ti-tools"></i>
@@ -310,7 +370,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { state } from '../store'
 import * as store from '../store'
 import { sb } from '../services/supabase'
-import { listUsers, setUserRole, listFields, deleteField } from '../services/admin'
+import { listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker } from '../services/admin'
 import { useI18n } from '../i18n'
 import AdminSubscriptionModal from './AdminSubscriptionModal.vue'
 import AdminFieldModal from './AdminFieldModal.vue'
@@ -568,9 +628,112 @@ function onSubSaved() {
   loadStats()
 }
 
+// ── Alerts ──────────────────────────────────────────────────────────────────
+const alerts = ref([])
+const alertsTotal = ref(0)
+const alertsLoading = ref(false)
+const alertsError = ref(false)
+const alertsSearch = ref('')
+const alertsOffset = ref(0)
+const alertsPageSize = 25
+const workerRunning = ref(false)
+let alertsReq = 0
+let alertsSearchTimer = null
+
+const alertsPage = computed(() => Math.floor(alertsOffset.value / alertsPageSize) + 1)
+const alertsPages = computed(() => Math.max(1, Math.ceil(alertsTotal.value / alertsPageSize)))
+
+const alertStatusKeys = {
+  healthy: 'gov.legend_healthy',
+  below_expected: 'gov.legend_below',
+  stressed: 'gov.legend_stressed',
+  radar_flag: 'gov.legend_radar',
+  no_data: 'gov.legend_no_data',
+}
+
+function alertStatusKey(status) {
+  return alertStatusKeys[status] || status || '—'
+}
+
+function formatDateTime(value) {
+  if (!value) return '—'
+  try {
+    return new Date(value).toLocaleString(
+      state.preferredLanguage === 'km' ? 'km-KH' : 'en',
+      { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' },
+    )
+  } catch (e) {
+    return '—'
+  }
+}
+
+function telegramText(value) {
+  if (value === true) return t('admin.subs.on')
+  if (value === false) return t('admin.subs.off')
+  return '—'
+}
+
+async function loadAlerts() {
+  const req = ++alertsReq
+  alertsLoading.value = true
+  alertsError.value = false
+  try {
+    const rows = await listAlerts({
+      search: alertsSearch.value.trim() || null,
+      limit: alertsPageSize,
+      offset: alertsOffset.value,
+    })
+    if (req !== alertsReq) return
+    alerts.value = Array.isArray(rows) ? rows : []
+    alertsTotal.value = alerts.value.length ? Number(alerts.value[0].total_count || 0) : 0
+  } catch (e) {
+    if (req !== alertsReq) return
+    alerts.value = []
+    alertsTotal.value = 0
+    alertsError.value = true
+  } finally {
+    if (req === alertsReq) alertsLoading.value = false
+  }
+}
+
+function onAlertsSearch() {
+  clearTimeout(alertsSearchTimer)
+  alertsSearchTimer = setTimeout(() => {
+    alertsOffset.value = 0
+    loadAlerts()
+  }, 300)
+}
+
+function prevAlerts() {
+  if (alertsOffset.value <= 0) return
+  alertsOffset.value = Math.max(0, alertsOffset.value - alertsPageSize)
+  loadAlerts()
+}
+
+function nextAlerts() {
+  if (alertsOffset.value + alertsPageSize >= alertsTotal.value) return
+  alertsOffset.value += alertsPageSize
+  loadAlerts()
+}
+
+async function runWorker() {
+  if (workerRunning.value) return
+  if (!window.confirm(t('admin.alerts.run_confirm'))) return
+  workerRunning.value = true
+  try {
+    await triggerAlertsWorker()
+    store.showToast(t('admin.alerts.run_queued'))
+  } catch (e) {
+    store.showToast(t('admin.alerts.run_failed'))
+  } finally {
+    workerRunning.value = false
+  }
+}
+
 watch(tab, (next) => {
   if (next === 'users' || next === 'subscriptions') loadUsers()
   else if (next === 'fields') loadFields()
+  else if (next === 'alerts') loadAlerts()
 })
 
 function statValue(key) {
@@ -971,6 +1134,39 @@ onMounted(async () => {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.admin-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-run-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent, #22c98e);
+  color: #06251b;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-run-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-msg {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-dim, #9aa4b1);
 }
 
 .admin-placeholder {
