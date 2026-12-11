@@ -43,12 +43,12 @@
       <div class="hero-bg" ref="heroBg" style="--wipe: 38%">
         <img
           class="layer truecolor"
-          src="/landing-assets/hero-rice-fields.jpg"
+          src="/landing-assets/hero-rice-fields.webp"
           alt="Rice fields in Cambodia, true color"
         />
         <img
           class="layer ndvi"
-          src="/landing-assets/hero-rice-fields.jpg"
+          src="/landing-assets/hero-rice-fields.webp"
           alt=""
         />
         <div class="ndvi-tint"></div>
@@ -172,7 +172,7 @@
         <div class="step-row reveal">
           <div class="step-media">
             <img
-              src="/landing-assets/step-angkor-thom.jpg"
+              src="/landing-assets/step-angkor-thom.webp"
               alt="Aerial view of rice fields near Angkor Thom, Cambodia"
               loading="lazy"
               decoding="async"
@@ -191,7 +191,7 @@
         <div class="step-row rev reveal">
           <div class="step-media">
             <img
-              src="/landing-assets/step-nasa-mekong.jpg"
+              src="/landing-assets/step-nasa-mekong.webp"
               alt="Satellite data over the Mekong Delta rice region, NASA"
               loading="lazy"
               decoding="async"
@@ -210,7 +210,7 @@
         <div class="step-row reveal">
           <div class="step-media">
             <img
-              src="/landing-assets/step-water-buffalo.jpg"
+              src="/landing-assets/step-water-buffalo.webp"
               alt="Farmer with water buffalo in a rice paddy"
               loading="lazy"
               decoding="async"
@@ -229,7 +229,7 @@
         <div class="step-row rev reveal">
           <div class="step-media">
             <img
-              src="/landing-assets/step-transplanting.jpg"
+              src="/landing-assets/step-transplanting.webp"
               alt="Farmers transplanting rice seedlings in Cambodia"
               loading="lazy"
               decoding="async"
@@ -248,7 +248,7 @@
         <div class="step-row reveal">
           <div class="step-media">
             <img
-              src="/landing-assets/hero-rice-fields.jpg"
+              src="/landing-assets/hero-rice-fields.webp"
               alt="Rice fields in Cambodia at sunset"
               loading="lazy"
               decoding="async"

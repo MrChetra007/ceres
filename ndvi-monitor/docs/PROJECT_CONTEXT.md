@@ -2,11 +2,12 @@
 
 **Use this file first.** If a future AI session needs to understand the app quickly, point it here. It is the shortest accurate map of the product, the code, the current state, and the rules for changing it.
 
-**Last updated:** 2026-11-25  
+**Last updated:** 2026-11-27  
 **Repo:** `D:\SAAS\NDVI`  
 **App root:** `D:\SAAS\NDVI\ndvi-monitor`  
 **Supabase project ref:** `wopwwtnvqyomiwbsxiks`  
-**Remote note:** GitHub reports the canonical repo as `https://github.com/MrChetra007/ceres.git`.
+**Remote note:** GitHub reports the canonical repo as `https://github.com/MrChetra007/ceres.git`.  
+**Audit fix branch:** `fix/audit-2026-11` (see `git log` for the latest commit). Read `docs/FIX_REPORT.md` for the exact changes, SQL/deploy order and verification status.
 
 ---
 
@@ -30,13 +31,13 @@ The important product distinction: **Ceres is not just a map viewer.** It is a f
 
 - **Any crop is allowed.** The field form accepts free text (Khmer or English) and keeps what the user typed in `crop_name`; `crop_english` is the normalized English key that drives growth stages and AI prompts (`src/services/crops.js`).
 - **Known crops** (autocomplete chips): rice, mango, cashew, cassava, potato, maize/corn, banana, pepper, rubber, coconut, tobacco, vegetables, cabbage, cucumber, watermelon, beans, sugarcane, soybean, pineapple, water spinach, lotus, sesame, sweet potato.
-- **Stage models:** rice (or no crop set — the historical default) uses `RICE_GROWTH_STAGES`; every other crop uses `GENERIC_GROWTH_STAGES` in `src/config.js`, selected through `isRiceCrop()`.
+- **Stage models:** rice (or no crop set — the historical default) uses `RICE_GROWTH_STAGES`; every other crop uses `GENERIC_GROWTH_STAGES` in `src/data/stages.js` (re-exported by `src/config.js`), selected through `isRiceCrop()`.
 - **Season tips** already ship rice vs generic wording (`season.tip_<phase>_<rice|generic>`), so non-rice crops get generic timing guidance rather than paddy-specific advice.
 - **Brand:** the UI, page title and manifest now present the app as "NDVI Crop Monitor". Older docs/filenames may still say "NDVI Rice Monitor" — that is legacy, not a functional limit.
 
 ---
 
-## 2. Current state (as of 2026-11-25)
+## 2. Current state (as of 2026-11-27)
 
 ### Working / complete
 
@@ -85,6 +86,15 @@ The important product distinction: **Ceres is not just a map viewer.** It is a f
 - Clean exports (2026-11-24):
   - per-field JSON (`ceres.field.v2`) from the field panel and the export menu
   - readable PNG chart (white frame + title) and a multi-page PDF field report
+- Audit fixes (2026-11-27, branch `fix/audit-2026-11`):
+  - security: consult-ai field-ownership check; `migrations/023_lock_subscription_security.sql` closes self-service billing/role edits and privileged RPC calls; `testcommand.txt` untracked/ignored
+  - indices: SAVI/EVI now scale Sentinel-2 B8/B4/B2 to reflectance; EVI clamped `[-1, 1]`; old SAVI/EVI caches invalidated by code/DB SQL
+  - trend: one shared `calcTrendChange()` (`src/services/trend.js` + `_shared/trend.ts`) — latest clean point vs. closest-to-14-days, only in a 10–24 day window, cloud-blocked rows dropped
+  - stages: the CLIENT rice table (`src/data/stages.js`, re-exported by `src/config.js`) is the single source; `_shared/growthStage.ts` is a parity-tested copy
+  - harvest: `migrations/024_harvest_date.sql` adds `fields.harvest_date`; harvested fields show "Harvested", hide health/action surfaces, and are skipped by triage/alerts; earlier months stay viewable
+  - freshness: hero always shows image date + age; maturity season note has a timing-only disclaimer; rainfall distinguishes loading / not loaded / unavailable / real 0 mm
+  - export: `ceres.field.v2` adds normalized vs. raw AIM values, trend comparison dates/gap, harvest state, and `weather.rainfall_status`
+  - tests: `npm test` (22 tests) + `npm run build` pass on this branch
 
 ### Decision engine (Phase 1 — 2026-11-24)
 
@@ -152,11 +162,15 @@ Stage-based timing guidance shown as a "Season note" card in `FieldDetailPanel.v
 - Examples: first top-dressing/weeding window, water-sensitive weeks, maintain moisture during grain fill, drain 1–2 weeks before harvest.
 - `consult-ai` and `ee-alerts-worker` add a `SEASON NOTE` block to the prompt; the model may phrase it but must never let it override the `DECISION` block. The deterministic Telegram fallback does not append it.
 - i18n keys: `season.heading`, `season.window_*`, `season.tip_<phase>_<rice|generic>`.
-- Hidden pre-planting and when there is no planting date (no stage to time).
+- Hidden pre-planting, when there is no planting date (no stage to time), and when the viewed month is harvested.
 
 ### Exports (2026-11-24)
 
-- **Per-field JSON:** `src/services/fieldExport.js` builds a clean `ceres.field.v2` document: field metadata + location names/codes + centroid, current index/status/stage/confidence, decision (tier + localized next steps/checks), season note, AIM (when the panel has it), rainfall + forecast + official current conditions, the trend series, and field-check observations. Exposed from the field-panel header download icon and the export menu (menu path exports the canonical NDVI trend without panel-only extras). `aim.components` are normalized 0..1; `aim.raw_values` are the un-normalized index readings.
+- **Per-field JSON:** `src/services/fieldExport.js` builds a clean `ceres.field.v2` document: field metadata + location names/codes + centroid, `harvest_date`, current index/status/stage/confidence, `current.harvested`, decision (tier + localized next steps/checks), season note, AIM (when the panel has it), rainfall + forecast + official current conditions, the trend series, and field-check observations. Exposed from the field-panel header download icon and the export menu (menu path exports the canonical NDVI trend without panel-only extras).
+  - `aim.components` are normalized 0..1; `aim.raw_values` are the un-normalized index readings.
+  - `trend` includes `change_14d_pct`, `compared_from`, `compared_to`, `gap_days`, `points`.
+  - `weather` includes `rainfall_21d_mm` + `rainfall_status` (`ready` / `unavailable` / `not_loaded`).
+  - When the field is harvested: `current.status = 'harvested'`, `decision = null`, `season_note = null`, `aim = null`; the trend/points remain.
 - **PNG:** `store.exportChart` composites the active chart canvas (large modal if open, else the panel) onto a white page with the field name/index title, so it is readable outside the dark UI.
 - **PDF:** `store.exportPdf` writes a multi-page field report (field/crop/area/planting/location, latest value + status + confidence, 21-day rainfall, chart, index explanation, data-source footer). It checks page space before each block.
 - **Notes:** both PNG/PDF use the chart currently on screen (`state.chartData`); without a loaded chart they show a toast. PDF text is English because jsPDF's built-in font cannot render Khmer.
@@ -185,8 +199,11 @@ where id = '<extension-viewer-user-uuid>';
 - Expected seed counts: **25 provinces, 210 districts, 1,661 communes, 14,512 villages**.
   - DataEF source has 14,576 villages but contains 54 duplicate codes, one malformed code (`0506140-`), and 9 orphan villages under missing commune `120913`.
   - Duplicates/malformed/orphan rows are intentionally skipped.
-- `ee-data` **v70** deployed 2026-11-25 with GCI + NDRE (both visual-only) plus all v68/v69 tile-cache and parallel-evaluation work. Deploys use `supabase/functions/ee-data/index.ts`; the stale `index.js` has all caching disabled.
+- `ee-data` **v70** was deployed 2026-11-25 with GCI + NDRE (both visual-only) plus all v68/v69 tile-cache and parallel-evaluation work. That note is historical: the audit branch adds the SAVI/EVI reflectance fix, the shared trend helper and the `s2Collection` bulk-trend mask; **those changes are not verified as deployed from this environment**. Deploys use `supabase/functions/ee-data/index.ts`; the stale `index.js` has all caching disabled.
 - `migrations/021_add_gci_index.sql` and `022_add_ndre_index.sql` applied: both `ee_tile_cache` and `ee_trend_cache` index CHECK constraints now include `gci` and `ndre`.
+- Audit migrations **023** (subscription/security) and **024** (harvest date) are in the repo but were **not applied here**. Apply 023/024, deploy `ee-data` + `consult-ai` + `ee-alerts-worker` + the matching client build, then invalidate the SAVI/EVI cache rows — see `docs/FIX_REPORT.md` §7 for the order.
+- Tests: `npm test` runs `tests/trend.test.js`, `tests/stages.test.js`, `tests/harvest.test.js` (22 tests). `npm run build` is still the frontend smoke check; it does not type-check Edge Functions.
+- Stale `index.js` duplicates still exist beside `ee-data`, `consult-ai` and `ee-alerts-worker`; which entrypoint is live is **unverified**. Deploy/verify the `.ts` files explicitly.
 - PWA files exist but are **disabled** intentionally.
 
 ---
@@ -219,7 +236,8 @@ ndvi-monitor/
 │   ├── main.js
 │   ├── App.vue
 │   ├── store.js                 # all app state + business logic
-│   ├── config.js                # indices, thresholds, URLs, presets
+│   ├── config.js                # indices, thresholds, URLs, presets (re-exports stages)
+│   ├── data/stages.js           # rice + generic growth-stage source of truth
 │   ├── router/index.js          # /, /map, /government, /pricing, /billing
 │   ├── components/              # map, panels, sidebar, modals, pickers
 │   ├── views/                   # LandingPage, MapView, GovernmentDashboard, Pricing
@@ -232,6 +250,8 @@ ndvi-monitor/
 │   │   ├── dataefService.js     # DataEF current-conditions proxy client
 │   │   ├── weatherService.js    # Open-Meteo forecast
 │   │   ├── decision.js          # Phase 1 decision engine (client mirror)
+│   │   ├── trend.js             # bounded 14-day trend helper (client mirror)
+│   │   ├── harvest.js           # harvest-date state helpers
 │   │   ├── season.js            # Phase 3 seasonal timing (client mirror)
 │   │   ├── fieldExport.js       # per-field JSON export (ceres.field.v2)
 │   │   └── geocode.js           # Nominatim reverse geocode
@@ -245,7 +265,7 @@ ndvi-monitor/
 │   ├── consult-ai/              # AI agronomist
 │   ├── telegram-webhook/        # bot linking/photos
 │   ├── trigger-alerts-worker/   # service-role-only manual trigger
-│   └── _shared/                 # llm, weather, dataef, cloudMask, growthStage, decision, season
+│   └── _shared/                 # llm, weather, dataef, cloudMask, growthStage, decision, trend, season
 ├── migrations/                  # schema + feature migrations
 │   └── seed/                    # admin data, demo data, verify_seed.sql
 └── docs/                        # project docs
@@ -280,7 +300,7 @@ ee-alerts-worker
   └── sends one Telegram message/digest per chat + logs alerts_log
 ```
 
-The **decision engine** sits beside this flow: it consumes the same status/confidence/growth-stage/rainfall/forecast/trend values and produces the `monitor` / `scout` / `act` recommendation used by the field-detail card, Consult AI, and the alerts worker. The browser and Edge Functions must use the matching modules (`src/services/decision.js` and `_shared/decision.ts`).
+The **decision engine** sits beside this flow: it consumes the same status/confidence/growth-stage/rainfall/forecast/trend values and produces the `monitor` / `scout` / `act` recommendation used by the field-detail card, Consult AI, and the alerts worker. The browser and Edge Functions must use the matching modules (`src/services/decision.js` and `_shared/decision.ts`). The recent-trend input uses `src/services/trend.js` / `_shared/trend.ts`; the alerts worker skips fields whose `harvest_date` has arrived before spending Earth Engine work.
 
 The browser never authenticates directly with Earth Engine.
 
@@ -303,7 +323,8 @@ The browser never authenticates directly with Earth Engine.
   - returns `includes_demo` instead of demo field names
   - never returns names, owner IDs, geometry, or coordinates
 - The `/government` route guard is UX only; the database RPC is the real boundary.
-- Known issue not fixed: “update own profile” policy still lets users edit their own subscription columns. Out of scope but should be fixed later.
+- Self-service billing/role edits: `migrations/023_lock_subscription_security.sql` adds the `protect_profile_billing` trigger and revokes the privileged RPCs (`set_subscription_tier`, `upgrade_my_subscription`, `finalize_aba_payment`, `redeem_link_code`, `cleanup_expired_link_codes`) down to `service_role`; `cancel_my_subscription` stays available to authenticated users. **Apply 023** — until then the old “update own profile” hole remains. `consult-ai` also verifies the JWT user owns the requested `fieldId` before any service-role read/write.
+- The role guard from 019 remains: users cannot change their own `role`.
 
 ---
 
@@ -313,6 +334,7 @@ The browser never authenticates directly with Earth Engine.
 
 ```text
 id, owner_id, name, geojson, area_ha, planting_date, planting_date_source,
+harvest_date,
 notes, created_at, updated_at, aoi_id,
 centroid_lat, centroid_lng, next_expected_pass, imagery_source,
 crop_name, crop_english,
@@ -334,6 +356,14 @@ Location rules:
 - It can only be true when `commune_code` is set.
 - Clearing commune clears consent.
 - Old fields with null location remain valid.
+
+Harvest rules:
+
+- `harvest_date` is nullable; if both dates are set, it must be `>= planting_date` (migration 024 CHECK constraint).
+- Once `today >= harvest_date`, the field is harvested: the hero shows **Harvested**, AIM/decision/stress/season/stage/confidence/benchmark are hidden, and triage + the alerts worker skip it. Earlier-month views remain in the normal health view.
+- A future planned harvest date does not mark the field harvested yet.
+- JSON export exposes `field.harvest_date` and `current.harvested`; `decision`, `season_note` and `aim` are `null` when harvested.
+- `get_commune_stress_summary()` does **not** filter harvested fields (they still count in `field_count` and their last alert status). Add `(f.harvest_date is null or f.harvest_date > current_date)` to the `shared` CTE if the government summary should exclude them; see `FIX_REPORT` §6.
 
 Phase 2 feedback tables:
 
@@ -359,13 +389,16 @@ Codes are TEXT with leading zeros. Never convert them to numbers.
 
 - `ee-data` is the only Earth Engine compute path.
 - Indices: `ndvi`, `ndwi`, `lswi`, `savi`, `evi`, `gndvi`, `gci`, `ndre`, `rvi`, `truecolor`. GCI = (NIR / Green) − 1 and NDRE = (NIR − RedEdge) / (NIR + RedEdge) are **visual-only** (not in decisions/alerts/health score). NDRE uses B5 (20 m), so its effective detail is 20 m.
+- **SAVI/EVI scaling:** Sentinel-2 SR is DN; SAVI/EVI contain additive terms, so `applyIndex` divides B8/B4/B2 by `10000` before the expressions and clamps EVI to `[-1, 1]`. Ratio indices (NDVI/NDWI/LSWI/GNDVI) are scale-invariant and deliberately untouched. Invalidate SAVI/EVI cache rows after deploying this `ee-data`.
 - Cloud policy: Sentinel-2 scene cloud cover < 40% is “clean”; radar fallback uses Sentinel-1 RVI.
+- **Recent trend:** `src/services/trend.js` + `_shared/trend.ts` (`calcTrendChange`) compare the latest **clean** point with the clean point **closest to 14 days** earlier, only if the gap is 10–24 days. Cloud-blocked rows (`cloudPct >= 40` or `status === 'blocked'`) are dropped first; otherwise return null. Used by export, field panel, triage, consult-ai and the alerts worker (which keeps its “positive = fall” prompt wording). Export includes `compared_from` / `compared_to` / `gap_days`.
 - Radar substitution is **NDVI-only**. NDWI/LSWI/SAVI/EVI/GNDVI/GCI/NDRE return honest no-data.
 - Field status comes from shared growth-stage logic:
   - `_shared/growthStage.ts`
-  - `src/config.js` stage tables
+  - `src/data/stages.js` (re-exported by `src/config.js`)
 - Rice (or no crop set) uses `RICE_GROWTH_STAGES`; every other crop uses the day-based `GENERIC_GROWTH_STAGES`. The switch is `isRiceCrop(cropEnglish)` from `src/services/crops.js`. Non-rice crops never get paddy-specific stages or rice season tips. The client tables in `src/data/stages.js` (re-exported by `src/config.js`) are the source of truth; `_shared/growthStage.ts` is a parity-tested copy (`tests/stages.test.js` asserts both rice and generic tables plus `stageForDay` for days 0–200).
 - `ee-alerts-worker` tries a 14-day window first, widens to 90 days, then radar.
+- Harvested fields are skipped by the worker before any Earth Engine call or Telegram message (and by `TodayTriage`), based on `harvest_date <= today`.
 - `alerts_log.status` values: `healthy`, `below_expected`, `stressed`, `radar_flag`, `no_data`.
 - Decision engine (Phase 1): `src/services/decision.js` + `_shared/decision.ts` convert that status + confidence + stage + rainfall + forecast + NDVI trend into `monitor` / `scout` / `act`. `act` requires a stressed reading with a clear time-sensitive reason; radar, no-data and low-confidence cap at `scout`.
 
@@ -376,6 +409,7 @@ Codes are TEXT with leading zeros. Never convert them to numbers.
 - **Open-Meteo** — 5-day forecast at field centroid. Frontend + worker.
 - **CHIRPS** — 21-day rainfall total in worker; monthly dry-month flags in `ee-data`.
 - **GPM IMERG** — trailing rainfall in `ee-data` for the field panel.
+- **Rainfall UI state:** `state.rainfallStatus` is `idle` (not requested), `loading`, `ready` (a number, including `0 mm`) or `unavailable`. The field panel shows these honestly; the menu JSON export fetches if not loaded and writes `weather.rainfall_status` (`ready` / `unavailable` / `not_loaded`).
 - **DataEF** — official **current province conditions** only. Not a forecast.
   - `_shared/dataef.ts`
   - `dataef-weather` Edge Function
@@ -403,6 +437,8 @@ The SQL Editor rejects very large queries, so seed files are split into small ch
 
 Demo data caveat: the demo seed is owned by the first `extension_viewer` profile. It creates `[DEMO]`-prefixed fields, all shared, with matching `alerts_log` rows. The summary function returns `includes_demo` so the UI can show “Includes demo data” without exposing names.
 
+Harvest caveat: `get_commune_stress_summary()` has no harvest filter, so harvested shared fields still count in `field_count` and contribute their latest `alerts_log` status. Add `(f.harvest_date is null or f.harvest_date > current_date)` to its `shared` CTE if the ministry/NGO summary should exclude them.
+
 ---
 
 ## 11. Mobile/UI conventions
@@ -419,6 +455,9 @@ Demo data caveat: the demo seed is owned by the first `extension_viewer` profile
 - `env(safe-area-inset-bottom)` and `55dvh` are used for the bottom sheet.
 - Keep both `en.js` and `km.js` updated. Do not hard-code English in components.
 - The government dashboard is lazy-loaded from the router.
+- Harvest date is edited from the field-panel metadata row (`FieldHarvestModal.vue`); the date picker's minimum is the planting date. The modal supports **Save** and **Clear**.
+- Harvested view: the hero says **Harvested**, and AIM/decision/stress/season/stage/confidence/benchmark are hidden; chart, value, rainfall, forecast and observations remain. Earlier months stay in the normal health view.
+- The hero always shows the image date + age (`field.image_date_age`); the maturity season note includes the timing-only disclaimer; rainfall shows loading / not loaded / unavailable / real `0 mm`.
 
 ---
 
@@ -431,9 +470,9 @@ Do not reintroduce these:
 - **Area switch:** selecting an AOI must detach the current field selection; otherwise the tile keeps rendering the field geometry.
 - **Mobile overlay stacking:** do not auto-open the observations sheet and detail drawer together on phones.
 - **Vite scan:** `vite.config.js` restricts `optimizeDeps.entries` to `index.html`; otherwise legacy prototype HTML causes a missing `three` dependency warning.
-- **Caches:** `ee-data` server caches are split into three flags: `USE_EE_TILE_CACHE = true` (safe — keyed by `geometry_hash`), `USE_EE_TREND_CACHE = false` and `USE_EE_OBS_CACHE = false` (both keyed by `field_id` only; would serve stale values after a boundary edit until they gain a geometry hash or an edit-invalidation hook). Closed-month tile TTL is 2h, open-month 20min. Client caches are on: `USE_CHART_CACHE = true` (cleared on edit), weather 15-min cache, and `USE_AIM_CACHE = true` (key includes a geometry hash). Verify `ee_tile_cache` exists (run the `select`s in `015/016`) before relying on the tile cache.
+- **Caches:** `ee-data` server caches are split into three flags: `USE_EE_TILE_CACHE = true` (safe — keyed by `geometry_hash`), `USE_EE_TREND_CACHE = false` and `USE_EE_OBS_CACHE = false` (both keyed by `field_id` only; would serve stale values after a boundary edit until they gain a geometry hash or an edit-invalidation hook). Closed-month tile TTL is 2h, open-month 20min. Client caches are on: `USE_CHART_CACHE = true` (cleared on edit), weather 15-min cache, and `USE_AIM_CACHE = true` (key includes a geometry hash). Verify `ee_tile_cache` exists (run the `select`s in `015/016`) before relying on the tile cache. The audit branch bumped the IndexedDB tile cache to `DB_VERSION=2` and added `AIM_CACHE_VERSION='v2'`; the v1 SAVI/EVI values are dropped on the next load. After deploying the SAVI/EVI fix, also delete the server rows: `delete from ee_tile_cache where index in ('savi','evi'); delete from ee_trend_cache where index in ('savi','evi');`.
 - **Decision engine duplication + LLM contract:** `src/services/decision.js` and `supabase/functions/_shared/decision.ts` must stay identical (same pattern as `growthStage.ts`). The LLM may only phrase the result; it must never change the tier, urgency, or next step. `act` requires a stressed field; low-confidence/radar/no-data cap at `scout`.
-- **Phase 1 deploy order:** deploy `consult-ai` and `ee-alerts-worker` together with the client build so the Telegram tier tag, AI prompt and the "What to do" card agree. Stale `consult-ai/index.js` and `ee-alerts-worker/index.js` duplicates still exist — confirm Supabase deploys the `.ts` entrypoints.
+- **Phase 1 deploy order:** deploy `consult-ai` and `ee-alerts-worker` together with the client build so the Telegram tier tag, AI prompt and the "What to do" card agree. For the 2026-11 audit, deploy `ee-data` as well, and apply **024 before the new worker** (it selects `harvest_date`). Stale `consult-ai/index.js` and `ee-alerts-worker/index.js` duplicates still exist — confirm Supabase deploys the `.ts` entrypoints.
 - **Phase 2 migration required:** run `migrations/020_feedback_loop.sql` before testing field checks or alert suppression. Without it, `field_observations` / `field_actions` inserts fail and the worker silently treats every field as unacknowledged.
 - **Suppression is by latest acknowledgement:** the worker queries `field_actions` filtered to `done` / `snoozed` / `dismissed`, so a later `rated` row never cancels a snooze. Keep that filter when adding new statuses.
 - **Triage uses cached client state:** `TodayTriage.vue` ranks from `fieldStatus` / `fieldTrends` already loaded and intentionally skips rainfall/forecast to avoid an Earth Engine fan-out, so a field's full decision can differ slightly until opened.
@@ -444,10 +483,17 @@ Do not reintroduce these:
 - **Adding a new index:** update `src/config.js` (`INDICES` + VIS), `ee-data` (`BANDS`, `VIS`, `applyIndex`), `BandPanel.vue` tabs/tips, `MapLegend.vue` scale labels, `en.js`/`km.js` (`band.tip_*`, `index.*_title`, `aim.p_*`), `_shared/indexTranslations.ts`, and a migration extending the `index` CHECK constraints on `ee_tile_cache` and `ee_trend_cache`. GCI (migration 021) and NDRE (migration 022) are the worked examples; both are visual-only.
 - **Season note is timing-only:** `src/services/season.js` and `_shared/season.ts` must stay in sync. It never changes tier/urgency; only the LLM prompts include it, not the deterministic Telegram fallback.
 - **Chart sizing/range:** the field-panel canvas must stay inside `.chart-canvas-wrap` (not directly under `.chart-card`). Chart.js measures the canvas parent, so a direct child overflows below the header. The y-axis is per-index via `resolveYRange()` — never hard-code `0..1`, because NDWI/LSWI (and negative NDVI) would clip off the frame.
-- **Exports:** PNG/PDF read the on-screen chart canvas (`trend-chart-large` when the modal is open, else `trend-chart`) and `state.chartData`; if either is empty they fail with a toast. The PNG is composited on white for readability. The JSON export is best-effort for async weather/location/observations and never blocks the download.
+- **Exports:** PNG/PDF read the on-screen chart canvas (`trend-chart-large` when the modal is open, else `trend-chart`) and `state.chartData`; if either is empty they fail with a toast. The PNG is composited on white for readability. The JSON export is `ceres.field.v2`; it attempts rainfall when `state.rainfallStatus` is not ready (`ready`/`unavailable`/`not_loaded` is recorded in `weather.rainfall_status`) and remains best-effort for async weather/location/observations, never blocking the download.
 - **PWA disabled intentionally:** manifest link and `attachPwa()` are commented out. Do not enable without dealing with stale service workers.
-- **Secrets:** do not add service-role keys, bot tokens, or JWTs to code. `testcommand.txt` previously contained a bot token and anon JWT; rotate/delete it if it still exists.
+- **Secrets:** do not add service-role keys, bot tokens, or JWTs to code. `testcommand.txt` is now untracked and gitignored, but it remains in git history with a Telegram bot token + anon JWT. Rotate the bot token and purge the file from history (`git filter-repo --path ndvi-monitor/testcommand.txt --invert-paths`, then force-push); old clones still contain it.
 - **Env mismatch:** `.env` uses `SUPABASE_URL` / `SUPABASE_ANON_KEY` without `VITE_`; `src/config.js` reads `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`, so hardcoded fallbacks are used.
+- **Trend window (2026-11-27):** do not reintroduce “latest vs. the last point >=14 days earlier”. Use `calcTrendChange()` from `src/services/trend.js` / `_shared/trend.ts`: latest clean point vs. closest-to-14-days, accepted only when the gap is 10–24 days, cloud-blocked rows dropped. Export/panel/triage/consult-ai/worker all use it; export writes `compared_from`, `compared_to`, `gap_days`.
+- **SAVI/EVI scaling (2026-11-27):** S2 bands are DN. `ee-data` `applyIndex` must divide B8/B4/B2 by 10000 for SAVI/EVI and clamp EVI to `[-1,1]`; ratio indices stay untouched. Re-run the SAVI/EVI cache delete after the ee-data deploy.
+- **Stage tables (2026-11-27):** `src/data/stages.js` (re-exported by `src/config.js`) is the source of truth for rice + generic stages. `_shared/growthStage.ts` is a verbatim copy; `tests/stages.test.js` asserts table and `stageForDay` parity for days 0–200. Generic stage is `Flowering / Fruiting` on both sides. `primaryIndex` treats `Transplanting`/`Tillering` as early (SAVI).
+- **Harvest state (2026-11-27):** migration 024 adds `fields.harvest_date`. Once `today >= harvest_date`, the panel shows Harvested and hides health/action surfaces; triage + alerts skip the field; earlier months stay viewable. `getFieldBundle`/export include the field. The government summary still counts harvested fields unless you add the optional filter from §10/`FIX_REPORT` §6.
+- **Rainfall states (2026-11-27):** use `state.rainfallStatus` (`idle`/`loading`/`ready`/`unavailable`); a numeric `0` is `ready`, not a missing reading. The menu JSON export fetches rainfall if not loaded and writes `weather.rainfall_status`. Keep the offline/`Not loaded` vs `Data unavailable` distinction.
+- **Export v2 (2026-11-27):** `ceres.field.v2` uses `aim.components` = normalized and `aim.raw_values` = raw; `trend` adds comparison dates/gap; harvested fields export `current.status='harvested'` with `decision`/`season_note`/`aim` null; `weather.rainfall_status` is present.
+- **Consult-ai ownership:** do not remove the field-ownership check before its service-role reads/writes; it returns 403 for another user’s field id.
 
 ---
 
@@ -459,12 +505,22 @@ cd D:\SAAS\NDVI\ndvi-monitor
 npm install
 npm run dev
 npm run build
+npm test
 
 # Edge Function deploys (account must have access to project wopwwtnvqyomiwbsxiks)
+# Deploy the .ts entrypoints; stale index.js duplicates still exist.
+supabase functions deploy ee-data
 supabase functions deploy dataef-weather
 supabase functions deploy consult-ai
 supabase functions deploy ee-alerts-worker
 supabase functions deploy trigger-alerts-worker
+
+# Audit migrations (owner runs; not applied by the AI)
+psql -v ON_ERROR_STOP=1 -f .\migrations\023_lock_subscription_security.sql
+psql -v ON_ERROR_STOP=1 -f .\migrations\024_harvest_date.sql
+
+# Invalidate pre-fix SAVI/EVI server caches AFTER deploying ee-data
+psql -v ON_ERROR_STOP=1 -c "delete from public.ee_tile_cache where index in ('savi','evi'); delete from public.ee_trend_cache where index in ('savi','evi');"
 
 # Phase 2 feedback loop migration (run once on each database)
 psql -v ON_ERROR_STOP=1 -f .\migrations\020_feedback_loop.sql
@@ -474,7 +530,7 @@ psql -v ON_ERROR_STOP=1 -f .\migrations\seed\001_admin_provinces.sql
 # ... then 002, 003_*, 004_*
 ```
 
-There is no lint/test script. `npm run build` is the basic verification.
+`npm test` (Node test runner) covers trend, stage parity and harvest state; `npm run build` is the frontend verification. Neither type-checks the Deno Edge Functions. Deploy `ee-data` + `consult-ai` + `ee-alerts-worker` with the matching client build; apply 024 before the new worker (it selects `harvest_date`).
 
 ---
 
@@ -489,6 +545,9 @@ There is no lint/test script. `npm run build` is the basic verification.
 | `ndvi-monitor/docs/reference/PROCESS.md` | Full build/phase log |
 | `ndvi-monitor/docs/reference/current-process.md` | Recent debugging/deploy log |
 | `ndvi-monitor/docs/reference/codebase-audit.md` | Deep read-only audit (2026-11-20) |
+| `ndvi-monitor/docs/INVESTIGATION_REPORT.md` | 2026-11-27 evidence-backed investigation (23 questions) |
+| `ndvi-monitor/docs/fixes/ceres-fix-prompt.md` | Owner-approved fix scope for Phases 1–4 |
+| `ndvi-monitor/docs/FIX_REPORT.md` | What changed, test output, unverified items, SQL/deploy order, manual checklist |
 | `ndvi-monitor/docs/prompts/camdx-slide-deck-prompt.md` | Hackathon slide-deck prompt pack |
 
 ---
@@ -528,7 +587,13 @@ After any significant change:
 15. Rate the card (thumbs up/down); confirm the feedback row is stored and does not cancel a snooze.
 16. With 2+ fields, open the sidebar and confirm "Today" lists the top actionable fields; clicking one opens it.
 17. With 2+ optical fields linked to the same Telegram chat, run the worker; confirm one combined digest message instead of one message per field.
-18. Open a field with a planting date; confirm the "Season note" window matches the growth stage (e.g. top-dressing while tillering, pre-harvest drain near maturity).
-19. Open a field → header download icon → confirm a readable JSON file with `field`, `current`, `decision`, `weather`, `trend`, and `observations`.
+18. Open a field with a planting date; confirm the "Season note" window matches the growth stage (e.g. top-dressing while tillering, pre-harvest drain near maturity). Near maturity, confirm the timing-only disclaimer is shown.
+19. Open a field → header download icon → confirm a readable JSON file with `field`, `current`, `decision`/`null`, `weather`, `trend`, and `observations`; confirm `schema = ceres.field.v2`, `aim.components` are 0..1, `aim.raw_values` are raw, and `weather.rainfall_status` is present.
 20. Export PNG and PDF from the menu; confirm both are non-blank/readable and produce no console error.
+21. Confirm SAVI/EVI are in the normal 0..1 range after the ee-data deploy; confirm old SAVI/EVI server/client caches were invalidated.
+22. Open a field → metadata pencil → set a harvest date; confirm the hero shows Harvested and AIM/decision/stress/season/stage/confidence/benchmark disappear, while chart/rainfall/forecast/observations stay. Clear it and confirm health returns.
+23. Scrub to a month before harvest: health/AIM/decision return. Harvest month/later: Harvested. Confirm Today triage and the alerts worker skip the harvested field; JSON export has `field.harvest_date` + `current.harvested`.
+24. Confirm the hero always shows “Image <date> · N days old” (or “Image date unavailable”), and rainfall distinguishes loading / not loaded / unavailable / `0 mm`.
+25. Security: with 023 applied, a direct `profiles` PATCH of `subscription_*`/`max_*` fails; privileged RPCs fail for authenticated; `consult-ai` returns 403 for another user’s field id.
+26. `npm test` passes (trend, stage parity, harvest); `npm run build` succeeds.
 ```
