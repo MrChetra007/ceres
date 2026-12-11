@@ -2,7 +2,7 @@
 
 **Use this file first.** If a future AI session needs to understand the app quickly, point it here. It is the shortest accurate map of the product, the code, the current state, and the rules for changing it.
 
-**Last updated:** 2026-11-27  
+**Last updated:** 2026-12-11  
 **Repo:** `D:\SAAS\NDVI`  
 **App root:** `D:\SAAS\NDVI\ndvi-monitor`  
 **Supabase project ref:** `wopwwtnvqyomiwbsxiks`  
@@ -30,14 +30,15 @@ The important product distinction: **Ceres is not just a map viewer.** It is a f
 ### Crop support
 
 - **Any crop is allowed.** The field form accepts free text (Khmer or English) and keeps what the user typed in `crop_name`; `crop_english` is the normalized English key that drives growth stages and AI prompts (`src/services/crops.js`).
-- **Known crops** (autocomplete chips): rice, mango, cashew, cassava, potato, maize/corn, banana, pepper, rubber, coconut, tobacco, vegetables, cabbage, cucumber, watermelon, beans, sugarcane, soybean, pineapple, water spinach, lotus, sesame, sweet potato.
+- **Known crops** (autocomplete chips) come from the managed `public.crops` table (`migrations/027_crop_calendar.sql`, seeded from `docs/reference/ceres_cambodia_crop_calendar.json`): 63 crops + a few legacy extras (potato, tobacco, vegetables, beans, pineapple, lotus), bilingual Khmer/English. A `super_admin` manages them in Admin → Crops (add/edit/delete/active). On sign-in the app loads the table via `src/services/cropCatalogApi.js`; the bundled `src/data/cropCalendar.js` remains the offline/pre-login fallback. The picker shows the usual planting window and typical duration while you choose. Free text is still accepted for any unlisted crop.
+- **Crop calendar in the field panel:** `src/services/cropCalendar.js` resolves the field's crop (specific rice variety from `crop_name`, else `crop_english`) against the loaded catalogue (DB first, bundled dataset fallback) and shows planting/harvest windows, duration and confidence as broad national context — never a decision input. `Consult AI` receives a compact calendar summary (`cropCalendar`); the model may use it as context but must never change the DECISION tier.
 - **Stage models:** rice (or no crop set — the historical default) uses `RICE_GROWTH_STAGES`; every other crop uses `GENERIC_GROWTH_STAGES` in `src/data/stages.js` (re-exported by `src/config.js`), selected through `isRiceCrop()`.
 - **Season tips** already ship rice vs generic wording (`season.tip_<phase>_<rice|generic>`), so non-rice crops get generic timing guidance rather than paddy-specific advice.
 - **Brand:** the UI, page title and manifest now present the app as "NDVI Crop Monitor". Older docs/filenames may still say "NDVI Rice Monitor" — that is legacy, not a functional limit.
 
 ---
 
-## 2. Current state (as of 2026-11-27)
+## 2. Current state (as of 2026-12-11)
 
 ### Working / complete
 
@@ -50,9 +51,13 @@ The important product distinction: **Ceres is not just a map viewer.** It is a f
 - Open-Meteo 5-day forecast
 - Telegram linking + scheduled `ee-alerts-worker`
 - Email/password auth
-- Multi-crop support (2026-11-25):
-  - free-text crop picker with 24 known crops; rice uses the 6-stage model, everything else a generic 3-stage cycle
+- Multi-crop support (2026-11-25, expanded 2026-12-11):
+  - free-text crop picker backed by the managed `public.crops` catalogue (63 crops + legacy extras); rice uses the 6-stage model, everything else a generic 3-stage cycle
   - UI, page title, manifest and docs are crop-neutral ("NDVI Crop Monitor")
+- Super-admin console + managed crop calendar (2026-12-11):
+  - `/admin` (super_admin only): users/roles, subscriptions, fields, crops, alerts + worker trigger, audit log
+  - `public.crops` table seeded from the research calendar; admin can add/edit/activate/delete crops; the client loads it on sign-in with the bundled dataset as fallback
+  - see §6.1 and `docs/features/super-admin-role-plan.md`
 - Time-lapse performance (2026-11-25):
   - load-aware playback with 3-month prefetch, in-flight prefetch reuse and a stale-response guard
   - playback also waits for Leaflet's visible tiles to finish loading, not just the `ee-data` response
@@ -94,7 +99,7 @@ The important product distinction: **Ceres is not just a map viewer.** It is a f
   - harvest: `migrations/024_harvest_date.sql` adds `fields.harvest_date`; harvested fields show "Harvested", hide health/action surfaces, and are skipped by triage/alerts; earlier months stay viewable
   - freshness: hero always shows image date + age; maturity season note has a timing-only disclaimer; rainfall distinguishes loading / not loaded / unavailable / real 0 mm
   - export: `ceres.field.v2` adds normalized vs. raw AIM values, trend comparison dates/gap, harvest state, and `weather.rainfall_status`
-  - tests: `npm test` (22 tests) + `npm run build` pass on this branch
+  - tests: `npm test` (22 tests at the time) + `npm run build` pass on this branch
 
 ### Decision engine (Phase 1 — 2026-11-24)
 
@@ -202,8 +207,8 @@ where id = '<extension-viewer-user-uuid>';
 - `ee-data` **v70** was deployed 2026-11-25 with GCI + NDRE (both visual-only) plus all v68/v69 tile-cache and parallel-evaluation work. That note is historical: the audit branch adds the SAVI/EVI reflectance fix, the shared trend helper and the `s2Collection` bulk-trend mask; **those changes are not verified as deployed from this environment**. Deploys use `supabase/functions/ee-data/index.ts`; the stale `index.js` has all caching disabled.
 - `migrations/021_add_gci_index.sql` and `022_add_ndre_index.sql` applied: both `ee_tile_cache` and `ee_trend_cache` index CHECK constraints now include `gci` and `ndre`.
 - Audit migrations **023** (subscription/security) and **024** (harvest date) are in the repo but were **not applied here**. Apply 023/024, deploy `ee-data` + `consult-ai` + `ee-alerts-worker` + the matching client build, then invalidate the SAVI/EVI cache rows — see `docs/FIX_REPORT.md` §7 for the order.
-- **Admin console (`super_admin`):** `migrations/025_super_admin.sql` adds the role, `profiles.email`, `admin_audit_log` and the guarded `admin_*` RPCs; the `/admin` UI (users/roles, subscriptions, fields, alerts, audit) is built on the client. **025 is not applied here** — apply it, promote the first admin, then deploy the client build. See `docs/features/super-admin-role-plan.md`.
-- Tests: `npm test` runs `tests/trend.test.js`, `tests/stages.test.js`, `tests/harvest.test.js` (22 tests). `npm run build` is still the frontend smoke check; it does not type-check Edge Functions.
+- **Admin console (`super_admin`):** `migrations/025_super_admin.sql` adds the role, `profiles.email`, `admin_audit_log` and the guarded `admin_*` RPCs; `027_crop_calendar.sql` adds the managed `crops` table. The `/admin` UI (users/roles, subscriptions, fields, crops, alerts, audit) is built on the client. **025/026/027 are not applied here** — apply 025, promote the first admin, then 026/027 and deploy the client build. See `docs/features/super-admin-role-plan.md`.
+- Tests: `npm test` runs `tests/trend.test.js`, `tests/stages.test.js`, `tests/harvest.test.js`, `tests/crops.test.js` (31 tests). `npm run build` is still the frontend smoke check; it does not type-check Edge Functions.
 - Stale `index.js` duplicates still exist beside `ee-data`, `consult-ai` and `ee-alerts-worker`; which entrypoint is live is **unverified**. Deploy/verify the `.ts` files explicitly.
 - PWA files exist but are **disabled** intentionally.
 
@@ -239,14 +244,19 @@ ndvi-monitor/
 │   ├── store.js                 # all app state + business logic
 │   ├── config.js                # indices, thresholds, URLs, presets (re-exports stages)
 │   ├── data/stages.js           # rice + generic growth-stage source of truth
-│   ├── router/index.js          # /, /map, /government, /pricing, /billing
+│   ├── data/cropCalendar.js     # bundled crop catalogue fallback (generated)
+│   ├── router/index.js          # /, /map, /government, /admin, /pricing, /billing
 │   ├── components/              # map, panels, sidebar, modals, pickers
-│   ├── views/                   # LandingPage, MapView, GovernmentDashboard, Pricing
+│   ├── views/                   # LandingPage, MapView, GovernmentDashboard, AdminDashboard, Pricing
 │   ├── services/
 │   │   ├── earthEngine.js       # thin client for ee-data
 │   │   ├── supabase.js          # Supabase client + auth + field/area CRUD
-│   │   ├── crops.js             # crop-name normalization + known-crop list
+│   │   ├── admin.js             # admin_* RPC / crops client wrappers
+│   │   ├── crops.js             # crop-name normalization + picker options
+│   │   ├── cropCalendar.js      # crop calendar catalogue + window helpers
+│   │   ├── cropCatalogApi.js    # loads public.crops on sign-in
 │   │   ├── tileCache.js         # persistent IndexedDB tile cache (IndexedDB → ee-data)
+│   │   ├── idbCache.js          # generic IndexedDB TTL cache (bundle/AIM/weather/observations)
 │   │   ├── adminBoundaries.js   # Province/District/Commune/Village lookups
 │   │   ├── dataefService.js     # DataEF current-conditions proxy client
 │   │   ├── weatherService.js    # Open-Meteo forecast
@@ -319,7 +329,7 @@ The browser never authenticates directly with Earth Engine.
 - Role changes are manual in SQL; users cannot change their own role.
 - RLS is owner-only for `fields`, `aois`, `alerts_log`, `profiles`, and `billing_events`.
 - `get_commune_stress_summary()` is a `security definer` RPC:
-  - only callable by `extension_viewer`
+  - only callable by `extension_viewer` or `super_admin` (widened in migration 026)
   - returns commune aggregates only
   - suppresses groups with fewer than 3 shared fields
   - returns `includes_demo` instead of demo field names
@@ -332,9 +342,10 @@ The browser never authenticates directly with Earth Engine.
 
 - `/admin` (lazy route) is guarded to `super_admin`; the link appears in the TopBar menu. `super_admin` may also view `/government` — `migrations/026_admin_government_access.sql` widens the `get_commune_stress_summary()` role check from `extension_viewer` to include `super_admin`.
 - All admin data access goes through guarded `SECURITY DEFINER` RPCs from `migrations/025_super_admin.sql`: users/roles, subscriptions + billing history, fields view/edit/delete, alerts list + worker trigger, and the audit log. Every RPC re-checks `is_super_admin()`; no broad RLS was added and no service-role key reaches the browser.
+- **Crop calendar management:** `migrations/027_crop_calendar.sql` adds the readable `public.crops` table (authenticated SELECT only) plus guarded `admin_upsert_crop` / `admin_set_crop_active` / `admin_delete_crop` RPCs. Admin → Crops edits the catalogue; saving refreshes the client catalogue via `src/services/cropCatalogApi.js`.
 - `profiles.role` now allows `super_admin`; `profiles.email` is added/backfilled; `admin_audit_log` records every mutation. The role/email guard was switched from `auth.role()` to `current_user` so definer RPCs can write while direct user edits stay blocked.
-- **025 is in the repo but NOT applied.** Apply it, then promote the first admin with `update public.profiles set role='super_admin' where id='<uuid>';`. The worker button also needs the Vault `service_role_key` secret (003).
-- Frontend: `src/services/admin.js` wrappers + `src/views/AdminDashboard.vue` (`AdminSubscriptionModal`, `AdminFieldModal`); EN/KM `admin.*` strings.
+- **025 / 026 / 027 are in the repo but NOT applied here.** Apply 025, promote the first admin with `update public.profiles set role='super_admin' where id='<uuid>';`, then apply 026 and 027. The worker button also needs the Vault `service_role_key` secret (003).
+- Frontend: `src/services/admin.js` wrappers + `src/views/AdminDashboard.vue` (`AdminSubscriptionModal`, `AdminFieldModal`, `AdminCropModal`); EN/KM `admin.*` strings.
 - Plan/build log: `docs/features/super-admin-role-plan.md`.
 
 ---
@@ -359,7 +370,7 @@ Crop rules:
 
 - `crop_name` is exactly what the user typed; `crop_english` is the normalized key (`null` when an unrecognized Khmer name has no English mapping).
 - A null/empty crop is treated as rice for growth stages (the historical default). This is a fallback, not a product restriction.
-- Any crop string is accepted; adding a new crop to the autocomplete only needs an entry in `KNOWN_CROPS` (`src/services/crops.js`).
+- Any crop string is accepted. The picker/autocomplete is the `public.crops` catalogue managed in Admin → Crops (migration `027_crop_calendar.sql`), with the bundled `src/data/cropCalendar.js` as the fallback. `KNOWN_CROPS` is gone; use `getKnownCrops()` from `src/services/crops.js`.
 
 Location rules:
 
@@ -531,6 +542,7 @@ psql -v ON_ERROR_STOP=1 -f .\migrations\023_lock_subscription_security.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\024_harvest_date.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\026_admin_government_access.sql
+psql -v ON_ERROR_STOP=1 -f .\migrations\027_crop_calendar.sql
 
 # Invalidate pre-fix SAVI/EVI server caches AFTER deploying ee-data
 psql -v ON_ERROR_STOP=1 -c "delete from public.ee_tile_cache where index in ('savi','evi'); delete from public.ee_trend_cache where index in ('savi','evi');"
@@ -543,7 +555,7 @@ psql -v ON_ERROR_STOP=1 -f .\migrations\seed\001_admin_provinces.sql
 # ... then 002, 003_*, 004_*
 ```
 
-`npm test` (Node test runner) covers trend, stage parity and harvest state; `npm run build` is the frontend verification. Neither type-checks the Deno Edge Functions. Deploy `ee-data` + `consult-ai` + `ee-alerts-worker` with the matching client build; apply 024 before the new worker (it selects `harvest_date`).
+`npm test` (Node test runner, 31 tests) covers trend, stage parity, harvest state and the crop catalogue; `npm run build` is the frontend verification. Neither type-checks the Deno Edge Functions. Deploy `ee-data` + `consult-ai` + `ee-alerts-worker` with the matching client build; apply 024 before the new worker (it selects `harvest_date`).
 
 ---
 
@@ -609,5 +621,6 @@ After any significant change:
 24. Confirm the hero always shows “Image <date> · N days old” (or “Image date unavailable”), and rainfall distinguishes loading / not loaded / unavailable / `0 mm`.
 25. Security: with 023 applied, a direct `profiles` PATCH of `subscription_*`/`max_*` fails; privileged RPCs fail for authenticated; `consult-ai` returns 403 for another user’s field id.
 26. `npm test` passes (trend, stage parity, harvest); `npm run build` succeeds.
-27. As `super_admin`, open `/admin`; confirm overview stats, user search/role change, subscription edit, field edit/delete, alerts list + worker queue, and audit rows. As `farmer`/`extension_viewer`, confirm `/admin` redirects to `/map` and admin RPCs are rejected.
+27. As `super_admin`, open `/admin`; confirm overview stats, user search/role change, subscription edit, field edit/delete, crop add/edit/active/delete, alerts list + worker queue, and audit rows. As `farmer`/`extension_viewer`, confirm `/admin` redirects to `/map` and admin RPCs are rejected.
+28. After editing a crop in Admin → Crops, confirm the crop picker / field calendar card reflects the change (the catalogue reloads from `public.crops`).
 ```

@@ -129,3 +129,26 @@ export function triggerAlertsWorker() {
 export function listAuditLog({ limit = 50, offset = 0 } = {}) {
   return rpc('admin_list_audit_log', { p_limit: limit, p_offset: offset })
 }
+
+// ── Crop calendar ───────────────────────────────────────────────────────────
+export async function listCrops() {
+  const { data, error } = await sb
+    .from('crops')
+    .select('*')
+    .order('sort_priority', { ascending: true })
+    .order('name_en', { ascending: true })
+  if (error) throw new Error(error.message || 'could not load crops')
+  return data || []
+}
+
+export function upsertCrop(payload) {
+  return rpc('admin_upsert_crop', { p_crop: payload })
+}
+
+export function setCropActive(id, active) {
+  return rpc('admin_set_crop_active', { p_id: id, p_active: !!active })
+}
+
+export function deleteCrop(id) {
+  return rpc('admin_delete_crop', { p_id: id })
+}

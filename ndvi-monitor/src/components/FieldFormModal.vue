@@ -55,6 +55,12 @@
             </button>
           </div>
           <p class="ff-crop-tip" v-else-if="cropText.trim()">{{ t('field_form.crop_custom') }}</p>
+          <p v-if="cropCalendar" class="ff-crop-tip crop-calendar-hint">
+            <i class="ti ti-calendar"></i>
+            {{ t('calendar.planting') }}:
+            <b>{{ cropPlanting || t('calendar.unknown') }}</b>
+            <span v-if="cropDuration"> · {{ cropDuration }}</span>
+          </p>
         </div>
 
         <!-- Official location + sharing consent (optional) -->
@@ -89,9 +95,10 @@ import * as store from '../store'
 import { useI18n } from '../i18n'
 import DatePickerCalendar from './DatePickerCalendar.vue'
 import AdminLocationPicker from './AdminLocationPicker.vue'
-import { KNOWN_CROPS } from '../services/crops'
+import { getKnownCrops } from '../services/crops'
+import { findCropByInput, windowsLabel, durationLabel, catalogVersion } from '../services/cropCalendar'
 
-const { t } = useI18n()
+const { t, lang } = useI18n()
 const name = ref('')
 const date = ref('')
 const cropText = ref('')
@@ -133,6 +140,7 @@ watch(
 )
 
 const filteredCrops = computed(() => {
+  catalogVersion.value
   const q = cropText.value.trim().toLowerCase()
   const fullList = knownCropLabels()
   if (!q) return fullList.slice(0, 8)
@@ -140,8 +148,19 @@ const filteredCrops = computed(() => {
 })
 
 function knownCropLabels() {
-  return KNOWN_CROPS.flatMap((c) => [c.en, ...(c.km ? [c.km] : [])])
+  return getKnownCrops().flatMap((c) => [c.en, ...(c.km ? [c.km] : [])])
 }
+
+const cropCalendar = computed(() => {
+  catalogVersion.value
+  return findCropByInput(cropText.value)
+})
+const cropPlanting = computed(() =>
+  cropCalendar.value ? windowsLabel(cropCalendar.value.plantingWindows, lang.value) : null,
+)
+const cropDuration = computed(() =>
+  cropCalendar.value ? durationLabel(cropCalendar.value, lang.value) : null,
+)
 
 function onEnter() {
   if (name.value) submit()
@@ -179,5 +198,15 @@ function submit() {
   margin-top: 2px;
   accent-color: var(--accent);
   flex-shrink: 0;
+}
+.crop-calendar-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.crop-calendar-hint b {
+  color: var(--text);
+  font-weight: 600;
 }
 </style>

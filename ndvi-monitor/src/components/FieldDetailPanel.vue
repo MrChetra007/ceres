@@ -127,6 +127,37 @@
         <p v-if="season.phase === 'maturity'" class="season-disclaimer">{{ t('season.timing_only') }}</p>
       </div>
 
+      <!-- Crop calendar (national reference): planting/harvest windows +
+           typical duration. Broad context only — never overrides the decision. -->
+      <div v-if="cropCalendar && !harvestedForView" class="detail-section calendar-card">
+        <div class="season-head">
+          <p class="detail-card-label">{{ t('calendar.heading') }}</p>
+          <span class="season-window">{{ cropCalendarName }}</span>
+        </div>
+        <div class="calendar-grid">
+          <div class="calendar-row">
+            <span>{{ t('calendar.planting') }}</span>
+            <b>{{ cropCalendarPlanting || t('calendar.unknown') }}</b>
+          </div>
+          <div class="calendar-row">
+            <span>{{ t('calendar.harvest') }}</span>
+            <b>{{ cropCalendarHarvest || t('calendar.unknown') }}</b>
+          </div>
+          <div v-if="cropCalendarDuration" class="calendar-row">
+            <span>{{ t('calendar.duration') }}</span>
+            <b>{{ cropCalendarDuration }}</b>
+          </div>
+          <div class="calendar-row">
+            <span>{{ t('calendar.confidence') }}</span>
+            <b>{{ t(confidenceKey(cropCalendar)) }}</b>
+          </div>
+        </div>
+        <p v-if="cropCalendarWindow" class="calendar-status" :class="cropCalendarWindow.tone">
+          {{ cropCalendarWindow.text }}
+        </p>
+        <p class="season-disclaimer">{{ t('calendar.disclaimer') }}</p>
+      </div>
+
       <!-- Decision card (Phase 1): one deterministic "what to do" — tier,
            action window, next steps and what to verify. Built by the shared
            decision engine so the UI and Telegram always agree. -->
@@ -471,6 +502,15 @@ import { buildDecision, localizeDecision } from '../services/decision'
 import { calcTrendChange } from '../services/trend'
 import { isHarvestedForMonth } from '../services/harvest'
 import { seasonNudge } from '../services/season'
+import {
+  resolveCalendarCrop,
+  windowsLabel,
+  durationLabel,
+  confidenceKey,
+  plantingWindowForMonth,
+  calendarSummaryForAI,
+  catalogVersion,
+} from '../services/cropCalendar'
 import { downloadFieldJson } from '../services/fieldExport'
 import turfCentroid from '@turf/centroid'
 import { formatMonthYear, stageName as stageNameKm, daySinceLabel, formatDate, isSameMonth as isSameMonthDates, toKhmerDigits, confReason } from '../services/format'
@@ -1131,6 +1171,44 @@ const season = computed(() => {
   return seasonNudge({ stage, cropEnglish: f.cropEnglish || null })
 })
 
+// Cambodia crop calendar (national reference): planting/harvest windows and a
+// typical duration for the field's crop. Broad context only — it must never
+// override the decision engine or the stage-timed season note.
+const cropCalendar = computed(() => {
+  catalogVersion.value
+  if (!isField.value || harvestedForView.value) return null
+  const f = currentField.value
+  if (!f) return null
+  return resolveCalendarCrop({ cropName: f.cropName || null, cropEnglish: f.cropEnglish || null })
+})
+const cropCalendarName = computed(() => {
+  const e = cropCalendar.value
+  if (!e) return null
+  return state.preferredLanguage === 'km' ? e.km || e.en : e.en
+})
+const cropCalendarPlanting = computed(() =>
+  cropCalendar.value ? windowsLabel(cropCalendar.value.plantingWindows, state.preferredLanguage) : null,
+)
+const cropCalendarHarvest = computed(() =>
+  cropCalendar.value ? windowsLabel(cropCalendar.value.harvestWindows, state.preferredLanguage) : null,
+)
+const cropCalendarDuration = computed(() =>
+  cropCalendar.value ? durationLabel(cropCalendar.value, state.preferredLanguage) : null,
+)
+const cropCalendarWindow = computed(() => {
+  const entry = cropCalendar.value
+  const f = currentField.value
+  if (!entry || !f || !f.plantingDate) return null
+  const d = new Date(f.plantingDate + 'T00:00:00')
+  if (isNaN(d.getTime())) return null
+  const match = plantingWindowForMonth(entry, d.getMonth() + 1)
+  if (match) return { tone: 'in', text: t('calendar.in_window') }
+  return {
+    tone: 'out',
+    text: t('calendar.out_window', { windows: cropCalendarPlanting.value || t('calendar.unknown') }),
+  }
+})
+
 // ── Phase 1 decision card ──────────────────────────────────────────────────
 // The deterministic tier is computed from the SAME signals already on screen
 // (status, confidence, growth stage, rainfall, forecast, NDVI trend). The card
@@ -1720,6 +1798,9 @@ async function consultAi() {
           status: p.status,
         })),
         cropEnglish: field.cropEnglish || null,
+        // Broad national planting/harvest windows for this crop. The model may
+        // use it as context but must never let it change the DECISION block.
+        cropCalendar: cropCalendar.value ? calendarSummaryForAI(cropCalendar.value) : null,
         locationName,
       }),
     })

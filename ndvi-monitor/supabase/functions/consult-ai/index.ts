@@ -74,6 +74,7 @@ Deno.serve(async (req) => {
       // older clients only send observationHistory, so keep that fallback.
       ndviTrend,
       cropEnglish,
+      cropCalendar,
       locationName,
       // Cloud-resilience metadata: which sensor/reading the value came from, so
       // the AI never describes a radar RVI as "NDVI" and never turns a
@@ -313,6 +314,13 @@ If the current reading is the radar proxy (or the month is cloud-blocked), say i
       typeof cropEnglish === "string" && cropEnglish.trim() && cropEnglish.trim() !== "rice"
         ? `\nCrop note: the plant here is ${cropEnglish.trim()}, not rice. Growth stage refers to a simple vegetative cycle (Vegetative / Flowering / Fruiting / Mature) — do not assume flooding, tillering or paddy management.`
         : "";
+    // Broad national crop calendar from the client (planting/harvest windows,
+    // typical duration). Optional — older clients don't send it. Context only:
+    // it must never change the DECISION tier, urgency or recommended step.
+    const calendarSection =
+      typeof cropCalendar === "string" && cropCalendar.trim()
+        ? `\nCrop calendar (national reference, broad averages — local rainfall, irrigation, variety and elevation can shift these windows; use it only as context and never let it change the DECISION): ${cropCalendar.trim()}`
+        : "";
 
     const prompt = `You are explaining satellite crop health data to ${cropText} in ${placeText}.
 Data: ${readingLine} LSWI (moisture) ${lswiValue?.toFixed(2) ?? "n/a"}, status: ${status}, growth stage: ${growthStage ?? "unknown"}, day ${dayCount ?? "?"} since planting.
@@ -321,6 +329,7 @@ ${rainfallSection}
 ${historySection}
 ${lastClearSection}
 ${cropNote}
+${calendarSection}
 ${sensorNote}
 ${confidenceLine}
 ${decisionBlock}

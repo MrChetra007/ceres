@@ -11,6 +11,7 @@ import { normalizeCrop, isRiceCrop } from './services/crops'
 import { getCachedTile, putCachedTile, cachedTileKey, geometryHash } from './services/tileCache'
 import { getCached as getApiCache, putCached as putApiCache } from './services/idbCache'
 import { reverseGeocode } from './services/geocode'
+import { loadCropCatalogFromDb } from './services/cropCatalogApi'
 import {
   toKhmerDigits, stageName, statusLabel, futurePlantingText, noReadingText,
   observationCount, confReason, daySinceLabel,
@@ -807,6 +808,9 @@ export async function loadSubscription() {
     state.roleLoaded = true
     return
   }
+  // Non-blocking: load the managed crop catalogue; the bundled dataset is the
+  // fallback until this resolves (and if the `crops` table is unavailable).
+  loadCropCatalogFromDb().catch(() => {})
   try {
     const p = await supabase.getMyProfile()
     Object.assign(state.subscription, {

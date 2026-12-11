@@ -35,6 +35,13 @@
           </button>
         </div>
         <p class="ff-crop-tip" v-else>{{ t('field_form.crop_custom') }}</p>
+
+        <p v-if="selectedCalendar" class="ff-crop-tip crop-calendar-hint">
+          <i class="ti ti-calendar"></i>
+          {{ t('calendar.planting') }}:
+          <b>{{ selectedPlanting || t('calendar.unknown') }}</b>
+          <span v-if="selectedDuration"> · {{ selectedDuration }}</span>
+        </p>
       </div>
 
       <div class="date-picker-actions">
@@ -47,10 +54,11 @@
 
 <script setup>
 import { ref, watch, nextTick, computed } from 'vue'
-import { cropPicker } from '../store'
+import { cropPicker, state } from '../store'
 import * as store from '../store'
 import { useI18n } from '../i18n'
-import { KNOWN_CROPS } from '../services/crops'
+import { getKnownCrops } from '../services/crops'
+import { findCropByInput, windowsLabel, durationLabel, catalogVersion } from '../services/cropCalendar'
 
 const { t } = useI18n()
 const val = ref('')
@@ -68,7 +76,10 @@ watch(
   },
 )
 
-const allLabels = computed(() => KNOWN_CROPS.flatMap((c) => [c.en, ...(c.km ? [c.km] : [])]))
+const allLabels = computed(() => {
+  catalogVersion.value
+  return getKnownCrops().flatMap((c) => [c.en, ...(c.km ? [c.km] : [])])
+})
 
 const filtered = computed(() => {
   const q = val.value.trim().toLowerCase()
@@ -77,8 +88,37 @@ const filtered = computed(() => {
   return list.filter((c) => c.toLowerCase().includes(q)).slice(0, 10)
 })
 
+const selectedCalendar = computed(() => {
+  catalogVersion.value
+  return findCropByInput(val.value)
+})
+const selectedPlanting = computed(() =>
+  selectedCalendar.value
+    ? windowsLabel(selectedCalendar.value.plantingWindows, state.preferredLanguage)
+    : null,
+)
+const selectedDuration = computed(() =>
+  selectedCalendar.value
+    ? durationLabel(selectedCalendar.value, state.preferredLanguage)
+    : null,
+)
+
 function pick(label) {
   val.value = label
   didInput.value = true
 }
 </script>
+
+<style scoped>
+.crop-calendar-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.crop-calendar-hint b {
+  color: var(--text);
+  font-weight: 600;
+}
+</style>

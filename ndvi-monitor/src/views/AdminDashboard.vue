@@ -281,6 +281,76 @@
         </div>
       </section>
 
+      <section v-else-if="tab === 'crops'" class="admin-section">
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="ti ti-search"></i>
+            <input v-model="cropsSearch" :placeholder="t('admin.crops.search')" />
+          </div>
+          <div class="admin-toolbar-actions">
+            <button class="admin-run-btn" @click="newCrop">
+              <i class="ti ti-plus"></i>{{ t('admin.crops.add') }}
+            </button>
+            <button class="admin-refresh" :disabled="cropsLoading" @click="loadCrops">
+              <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="cropsLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="cropsError" class="admin-state error">
+          <span>{{ t('admin.crops.error') }}</span>
+          <button class="admin-refresh" @click="loadCrops">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!filteredCrops.length" class="admin-state">{{ t('admin.crops.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.crops.name') }}</th>
+                <th>{{ t('admin.crops.key') }}</th>
+                <th>{{ t('admin.crops.category') }}</th>
+                <th>{{ t('admin.crops.duration') }}</th>
+                <th>{{ t('calendar.planting') }}</th>
+                <th>{{ t('admin.crops.active') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in filteredCrops" :key="row.id">
+                <td>
+                  <div>{{ row.name_en }}</div>
+                  <div v-if="row.name_kh" class="admin-sub">{{ row.name_kh }}</div>
+                </td>
+                <td class="mono">{{ row.key }}</td>
+                <td>{{ row.category || '—' }}</td>
+                <td class="mono">{{ cropDuration(row) }}</td>
+                <td class="mono">{{ cropWindowsText(row.planting_windows) }}</td>
+                <td>
+                  <label class="admin-switch">
+                    <input
+                      type="checkbox"
+                      :checked="row.active"
+                      :disabled="cropToggling === row.id"
+                      @change="toggleCrop(row)"
+                    />
+                    <span>{{ row.active ? t('admin.subs.on') : t('admin.subs.off') }}</span>
+                  </label>
+                </td>
+                <td class="admin-row-actions">
+                  <button class="admin-link-btn" @click="editCrop(row)">
+                    <i class="ti ti-edit"></i>{{ t('admin.crops.edit') }}
+                  </button>
+                  <button class="admin-link-btn danger" @click="removeCrop(row)">
+                    <i class="ti ti-trash"></i>{{ t('admin.crops.delete') }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section v-else-if="tab === 'alerts'" class="admin-section">
         <div class="admin-toolbar">
           <div class="admin-search">
@@ -408,6 +478,14 @@
         @close="fieldRow = null"
         @saved="onFieldSaved"
       />
+
+      <AdminCropModal
+        v-if="cropModalOpen"
+        :key="cropRow ? cropRow.id : 'new-crop'"
+        :crop="cropRow"
+        @close="cropModalOpen = false"
+        @saved="onCropSaved"
+      />
     </main>
   </div>
 </template>
@@ -417,10 +495,16 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { state } from '../store'
 import * as store from '../store'
 import { sb } from '../services/supabase'
-import { listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker, listAuditLog } from '../services/admin'
+import {
+  listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker, listAuditLog,
+  listCrops, setCropActive, deleteCrop,
+} from '../services/admin'
+import { loadCropCatalogFromDb } from '../services/cropCatalogApi'
+import { monthLabel } from '../services/cropCalendar'
 import { useI18n } from '../i18n'
 import AdminSubscriptionModal from './AdminSubscriptionModal.vue'
 import AdminFieldModal from './AdminFieldModal.vue'
+import AdminCropModal from './AdminCropModal.vue'
 
 const { t } = useI18n()
 
@@ -435,6 +519,7 @@ const tabs = [
   { id: 'users', key: 'admin.tab_users', icon: 'ti-users' },
   { id: 'subscriptions', key: 'admin.tab_subscriptions', icon: 'ti-crown' },
   { id: 'fields', key: 'admin.tab_fields', icon: 'ti-map-2' },
+  { id: 'crops', key: 'admin.tab_crops', icon: 'ti-plant-2' },
   { id: 'alerts', key: 'admin.tab_alerts', icon: 'ti-bell' },
   { id: 'audit', key: 'admin.tab_audit', icon: 'ti-history' },
 ]
@@ -567,6 +652,108 @@ async function removeField(row) {
     store.showToast(t('admin.fields.delete_failed'))
   } finally {
     fieldDeleting.value = null
+  }
+}
+
+// ── Crop calendar ───────────────────────────────────────────────────────────
+const crops = ref([])
+const cropsLoading = ref(false)
+const cropsError = ref(false)
+const cropsSearch = ref('')
+const cropModalOpen = ref(false)
+const cropRow = ref(null)
+const cropToggling = ref(null)
+let cropsReq = 0
+
+const filteredCrops = computed(() => {
+  const q = cropsSearch.value.trim().toLowerCase()
+  if (!q) return crops.value
+  return crops.value.filter((c) =>
+    [c.name_en, c.name_kh, c.key, c.id, c.category]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(q)),
+  )
+})
+
+function cropDuration(row) {
+  const a = row.duration_min_days
+  const b = row.duration_max_days
+  if (a == null && b == null) return '—'
+  if (a != null && b != null && b !== a) return a + '–' + b + 'd'
+  return String(a != null ? a : b) + 'd'
+}
+
+function cropWindowsText(windows) {
+  const parts = (Array.isArray(windows) ? windows : [])
+    .map((w) => {
+      if (w.start_month == null || w.end_month == null) return null
+      return monthLabel(w.start_month, state.preferredLanguage) + '–' + monthLabel(w.end_month, state.preferredLanguage)
+    })
+    .filter(Boolean)
+  return Array.from(new Set(parts)).join(', ') || '—'
+}
+
+async function loadCrops() {
+  const req = ++cropsReq
+  cropsLoading.value = true
+  cropsError.value = false
+  try {
+    const rows = await listCrops()
+    if (req !== cropsReq) return
+    crops.value = Array.isArray(rows) ? rows : []
+  } catch (e) {
+    if (req !== cropsReq) return
+    crops.value = []
+    cropsError.value = true
+  } finally {
+    if (req === cropsReq) cropsLoading.value = false
+  }
+}
+
+function newCrop() {
+  cropRow.value = null
+  cropModalOpen.value = true
+}
+
+function editCrop(row) {
+  cropRow.value = row
+  cropModalOpen.value = true
+}
+
+function onCropSaved() {
+  cropModalOpen.value = false
+  cropRow.value = null
+  store.showToast(t('admin.crops.saved'))
+  loadCrops()
+  loadCropCatalogFromDb({ force: true }).catch(() => {})
+  loadStats()
+}
+
+async function toggleCrop(row) {
+  if (cropToggling.value) return
+  cropToggling.value = row.id
+  try {
+    await setCropActive(row.id, !row.active)
+    await loadCrops()
+    loadCropCatalogFromDb({ force: true }).catch(() => {})
+  } catch (e) {
+    store.showToast(t('admin.crops.save_failed'))
+  } finally {
+    cropToggling.value = null
+  }
+}
+
+async function removeCrop(row) {
+  const ok = window.confirm(t('admin.crops.delete_confirm', { name: row.name_en || row.id }))
+  if (!ok) return
+  try {
+    await deleteCrop(row.id)
+    store.showToast(t('admin.crops.deleted'))
+    await loadCrops()
+    loadCropCatalogFromDb({ force: true }).catch(() => {})
+    loadStats()
+  } catch (e) {
+    store.showToast(t('admin.crops.delete_failed'))
   }
 }
 
@@ -837,6 +1024,7 @@ function nextAudit() {
 watch(tab, (next) => {
   if (next === 'users' || next === 'subscriptions') loadUsers()
   else if (next === 'fields') loadFields()
+  else if (next === 'crops') loadCrops()
   else if (next === 'alerts') loadAlerts()
   else if (next === 'audit') loadAudit()
 })
@@ -1239,6 +1427,19 @@ onMounted(async () => {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.admin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-dim, #9aa4b1);
+  cursor: pointer;
+}
+
+.admin-switch input {
+  accent-color: var(--accent, #22c98e);
 }
 
 .admin-toolbar-actions {

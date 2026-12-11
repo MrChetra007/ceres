@@ -923,3 +923,46 @@
   color: var(--text-faint);
   font-style: italic;
 }
+
+/* ---- Crop calendar (national reference) ---- */
+.calendar-card {
+  border-left: 3px solid var(--accent);
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 14px;
+  margin-top: 8px;
+}
+.calendar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.calendar-row span {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+.calendar-row b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.calendar-status {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.calendar-status.in {
+  color: var(--accent);
+}
+.calendar-status.out {
+  color: var(--amber);
+}
+@media (max-width: 520px) {
+  .calendar-grid {
+    grid-template-columns: 1fr;
+  }
+}
