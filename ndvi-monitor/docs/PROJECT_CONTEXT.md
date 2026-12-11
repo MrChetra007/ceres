@@ -330,7 +330,7 @@ The browser never authenticates directly with Earth Engine.
 
 ### 6.1 Admin console (`super_admin`) — built, migration not applied
 
-- `/admin` (lazy route) is guarded to `super_admin`; the link appears in the TopBar menu. `super_admin` may also view `/government`.
+- `/admin` (lazy route) is guarded to `super_admin`; the link appears in the TopBar menu. `super_admin` may also view `/government` — `migrations/026_admin_government_access.sql` widens the `get_commune_stress_summary()` role check from `extension_viewer` to include `super_admin`.
 - All admin data access goes through guarded `SECURITY DEFINER` RPCs from `migrations/025_super_admin.sql`: users/roles, subscriptions + billing history, fields view/edit/delete, alerts list + worker trigger, and the audit log. Every RPC re-checks `is_super_admin()`; no broad RLS was added and no service-role key reaches the browser.
 - `profiles.role` now allows `super_admin`; `profiles.email` is added/backfilled; `admin_audit_log` records every mutation. The role/email guard was switched from `auth.role()` to `current_user` so definer RPCs can write while direct user edits stay blocked.
 - **025 is in the repo but NOT applied.** Apply it, then promote the first admin with `update public.profiles set role='super_admin' where id='<uuid>';`. The worker button also needs the Vault `service_role_key` secret (003).
@@ -530,6 +530,7 @@ supabase functions deploy trigger-alerts-worker
 psql -v ON_ERROR_STOP=1 -f .\migrations\023_lock_subscription_security.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\024_harvest_date.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql
+psql -v ON_ERROR_STOP=1 -f .\migrations\026_admin_government_access.sql
 
 # Invalidate pre-fix SAVI/EVI server caches AFTER deploying ee-data
 psql -v ON_ERROR_STOP=1 -c "delete from public.ee_tile_cache where index in ('savi','evi'); delete from public.ee_trend_cache where index in ('savi','evi');"

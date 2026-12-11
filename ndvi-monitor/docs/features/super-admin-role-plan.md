@@ -158,7 +158,7 @@ language + sign-out) and stays mobile-safe.
 
 ## 9. Rollout (when applying)
 
-1. Apply the migration: `psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql`.
+1. Apply the migrations: `psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql`, then `psql -v ON_ERROR_STOP=1 -f .\migrations\026_admin_government_access.sql` (lets `super_admin` open `/government`).
 2. Promote the first admin: `update public.profiles set role = 'super_admin' where id = '<uuid>';`.
 3. Confirm the Vault `service_role_key` secret exists (used by the alerts cron in `003`) before using "Run alerts now".
 4. Deploy the frontend build (`npm run build` → upload `dist/`). No Edge Function deploy is required.
