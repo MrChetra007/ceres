@@ -8,7 +8,8 @@ import {
 import * as ee from './services/earthEngine'
 import { loadTrueColor, rectGeometry, polygonGeometry, pointGeometry } from './services/earthEngine'
 import { normalizeCrop, isRiceCrop } from './services/crops'
-import { getCachedTile, putCachedTile, cachedTileKey } from './services/tileCache'
+import { getCachedTile, putCachedTile, cachedTileKey, geometryHash } from './services/tileCache'
+import { getCached as getApiCache, putCached as putApiCache } from './services/idbCache'
 import { reverseGeocode } from './services/geocode'
 import {
   toKhmerDigits, stageName, statusLabel, futurePlantingText, noReadingText,
@@ -817,7 +818,11 @@ export async function loadSubscription() {
       maxHectares: p.max_hectares != null ? p.max_hectares : 10,
       consultAiEnabled: !!p.consult_ai_enabled,
     })
-    state.role = p.role === 'extension_viewer' ? 'extension_viewer' : 'farmer'
+    state.role = p.role === 'extension_viewer'
+      ? 'extension_viewer'
+      : p.role === 'super_admin'
+        ? 'super_admin'
+        : 'farmer'
     state.roleLoaded = true
   } catch (err) {
     // Non-fatal — limits fall back to Free-tier defaults.
@@ -909,7 +914,11 @@ function goToGovernment() {
   getRouter().then((r) => r.push('/government'))
 }
 
-export { goToPricing, goToMap, goToGovernment }
+function goToAdmin() {
+  getRouter().then((r) => r.push('/admin'))
+}
+
+export { goToPricing, goToMap, goToGovernment, goToAdmin }
 
 function generateLinkCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -1389,8 +1398,14 @@ export function loadIndexForMonthRight(idx, silent) {
     })
     return
   }
-  ee.loadIndexTile(m, state.currentIndex, geom, (res) => {
+  // Compare view renders the same (index, month, geometry) tile as the main
+  // map, so it can share the persistent tile cache instead of re-running Earth
+  // Engine on every right-slider scrub. Pinned scenes are excluded like the
+  // main path. Read cache first; only fall back to EE on a miss.
+  const persistentKey = state.selectedObservationDate ? null : persistentTileKey(idx, geom)
+  const onResult = (res, fromCache) => {
     if (!mapReg.mapRight) { endLoading(); return }
+    if (persistentKey && !fromCache) putCachedTile(persistentKey, res, m.year, m.month)
     state.sceneCount.right = res.count
     state.opticalMeta.right = null // set only by the clear-optical branch below
     if (res.mode === 'error') {
@@ -1466,7 +1481,15 @@ export function loadIndexForMonthRight(idx, silent) {
       compositeEnd: res.compositeEnd || null,
       sceneDate: state.selectedObservationDate || null,
     }
-  }, state.selectedObservationDate)
+  }
+  if (persistentKey) {
+    getCachedTile(persistentKey).then((persisted) => {
+      if (persisted) onResult(persisted, true)
+      else ee.loadIndexTile(m, state.currentIndex, geom, (res) => onResult(res, false), state.selectedObservationDate)
+    })
+  } else {
+    ee.loadIndexTile(m, state.currentIndex, geom, (res) => onResult(res, false), state.selectedObservationDate)
+  }
 }
 
 // "Today" quick-jump — snap the slider to the current real calendar date and
@@ -1672,6 +1695,11 @@ export function applyRangeFromUrl() {
 
 let observationsFieldId = null
 let observationsRangeKey = ''
+let observationsReq = 0
+// The observations strip is a whole-collection browse over a field + range; the
+// server caches per scene, but a reload should not even pay the ee-data
+// round-trip. Two hours matches the tile cache's closed-month window.
+const OBS_CACHE_TTL_MS = 2 * 60 * 60 * 1000
 // Dedup keys for the heavy all-fields batch queries. refreshAllFieldStatuses
 // only depends on index+fields (not range); refreshAllFieldTrends only depends
 // on the active month window + fields. Storing the last-run signature lets us
@@ -1698,13 +1726,24 @@ export function fetchObservations() {
     observationsRangeKey = rangeKey
     return
   }
-  state.observationsLoading = true
   const geometry = polygonGeometry(geom.coordinates)
-  ee.getObservations(field.id, geometry, state.rangeStart, state.rangeEnd, (rows) => {
+  const cacheKey = 'obs|' + field.id + '|' + rangeKey + '|' + geometryHash(geometry)
+  const req = ++observationsReq
+  state.observationsLoading = true
+  const apply = (rows, fromCache) => {
+    if (req !== observationsReq) return
     state.observationsLoading = false
     state.observations = rows
     observationsFieldId = field.id
     observationsRangeKey = rangeKey
+    // Do not persist an empty result — the ee-data wrapper returns [] on a
+    // transient error, and caching that would hide data for the full TTL.
+    if (!fromCache && rows.length) putApiCache(cacheKey, rows, OBS_CACHE_TTL_MS)
+  }
+  getApiCache(cacheKey).then((persisted) => {
+    if (req !== observationsReq) return
+    if (persisted) { apply(persisted, true); return }
+    ee.getObservations(field.id, geometry, state.rangeStart, state.rangeEnd, (rows) => apply(rows, false))
   })
 }
 
@@ -1748,6 +1787,7 @@ export function resolveActiveObservation(chartData, monthIdx, selectedObservatio
 export function resetObservations() {
   observationsFieldId = null
   observationsRangeKey = ''
+  observationsReq++ // cancel any in-flight fetch so it can't repopulate after a reset
   state.observations = []
   state.observationsLoading = false
 }
@@ -1784,6 +1824,9 @@ export function jumpToObservationDate(dateStr) {
 // guard drops stale responses: only the latest request may write state, so a
 // fast earlier reply can't clobber a slower-but-newer one.
 let selectedSceneStatusReq = 0
+// A pinned date's grade (optical / radar / no_data) is stable for hours; keep
+// it so re-clicking the same observation row does not hit ee-data again.
+const SCENE_STATUS_CACHE_TTL_MS = 2 * 60 * 60 * 1000
 export function fetchSelectedSceneStatus(dateStr) {
   const sceneDate = dateStr || state.selectedObservationDate
   // True Color renders the exact capture; scene-status grade (optical/radar/
@@ -1803,10 +1846,20 @@ export function fetchSelectedSceneStatus(dateStr) {
   // grade the exact date by Sentinel-1 RVI even when a clean optical scene
   // exists that day.
   const forceRadar = state.currentIndex === 'rvi'
-  ee.getFieldStatus(geometry, field.plantingDate || null, sceneDate, (snap) => {
+  const cacheKey = [
+    'scene', geometryHash(geometry), sceneDate, state.currentIndex,
+    field.plantingDate || '', forceRadar ? 'radar' : 'optical',
+  ].join('|')
+  getApiCache(cacheKey).then((persisted) => {
     if (req !== selectedSceneStatusReq) return
-    state.selectedSceneStatus = snap
-  }, forceRadar, state.currentIndex)
+    if (persisted) { state.selectedSceneStatus = persisted; return }
+    ee.getFieldStatus(geometry, field.plantingDate || null, sceneDate, (snap) => {
+      if (req !== selectedSceneStatusReq) return
+      state.selectedSceneStatus = snap
+      // Cache only a resolved answer (null means the request errored).
+      if (snap) putApiCache(cacheKey, snap, SCENE_STATUS_CACHE_TTL_MS)
+    }, forceRadar, state.currentIndex)
+  })
 }
 
 // ---------------------------------------------------------------------------
@@ -2551,6 +2604,51 @@ function applyTileResult(res, m) {
   setStatus('ready', (INDICES[state.currentIndex]?.name || 'Index') + ' layer loaded \u2014 ' + m.label)
 }
 
+// Field-open bundle cache. getFieldBundle already folds tile + NDVI trend +
+// current-band trend + rainfall + benchmark into one request, but that request
+// still re-runs Earth Engine every time a field is reopened or the page
+// reloads. Persisting the resolved response in IndexedDB lets a reopen repaint
+// immediately and skip the EE compute; the TTL matches the signed tile URL's
+// safe window (ee-data / tileCache: 2h closed month, 20min open month).
+let fieldLoadSeq = 0
+
+function isClosedCalendarMonth(year, month) {
+  // Date.UTC is 0-indexed, so `month` (1-12) is already the next real month.
+  return Date.UTC(year, month, 1) <= Date.now()
+}
+
+function fieldBundleTtlMs(year, month) {
+  return isClosedCalendarMonth(year, month)
+    ? 2 * 60 * 60 * 1000
+    : 20 * 60 * 1000
+}
+
+function fieldBundleCacheKey(field, m) {
+  const monthsKey = activeMonths().map((x) => x.year + '-' + x.month).join(',')
+  const geom = currentGeometry.value || (field.geojson && (field.geojson.geometry || field.geojson))
+  return ['bundle', field.id, geometryHash(geom), m.year, m.month, state.currentIndex, monthsKey].join('|')
+}
+
+// Applies a getFieldBundle-shaped result (live or cached) to the map/panel.
+function applyFieldBundle(field, m, res) {
+  // 1. Map tile — same handling as loadIndexForMonth's ee.loadIndexTile callback.
+  applyTileResult(res.tile, m)
+  // 2. Dashboard sparkline trend (always NDVI).
+  fieldTrends[field.id] = res.ndviTrend
+  // 3. Current-tab trend chart.
+  const cfg = INDICES[state.currentIndex] || TRUE_COLOR
+  state.chartData = res.chartTrend
+  state.chartIndex = state.currentIndex
+  state.chartSubtitle = field.name + ' \u00b7 ' + observationCount(state.preferredLanguage, res.chartTrend.length, trendSource(state.currentIndex))
+  if (state.currentIndex !== 'rvi') state.ndviChartData = res.chartTrend
+  checkStress(res.chartTrend, null, null, state.currentIndex)
+  // 4. Rainfall + benchmark. A numeric 0 is a real reading, not "missing".
+  state.rainfallMm = res.rainfall
+  state.rainfallStatus = res.rainfall == null ? 'unavailable' : 'ready'
+  state.benchmarkValue = res.benchmark
+  setStatus('ready', cfg.name + ' field data loaded')
+}
+
 export function loadField(field) {
   state.currentFieldName = field.name
   state.currentFieldId = field.id
@@ -2611,44 +2709,43 @@ export function loadField(field) {
   state.rainfallMm = null
   state.rainfallStatus = 'loading'
 
+  const seq = ++fieldLoadSeq
+  const bundleKey = fieldBundleCacheKey(field, m)
   beginLoading()
   setStatus('computing', 'Loading field data...')
-  ee.getFieldBundle(
-    currentGeometry.value,
-    m.year, m.month,
-    activeMonths(),
-    state.currentIndex,
-    (res) => {
+
+  const finish = (res) => {
+    endLoading()
+    if (seq !== fieldLoadSeq) return // a newer field load already took over
+    if (!res) {
+      state.rainfallStatus = 'unavailable'
+      setStatus('error', 'Failed to load field data')
+      return
+    }
+    applyFieldBundle(field, m, res)
+  }
+
+  ;(async () => {
+    const cached = await getApiCache(bundleKey)
+    if (seq !== fieldLoadSeq) {
       endLoading()
-      if (!res) {
-        state.rainfallStatus = 'unavailable'
-        setStatus('error', 'Failed to load field data')
-        return
-      }
-
-      // 1. Map tile — same handling as loadIndexForMonth's ee.loadIndexTile
-      //    callback (shared applyTileResult applies it to the main map).
-      applyTileResult(res.tile, m)
-
-      // 2. Dashboard sparkline trend (always NDVI).
-      fieldTrends[field.id] = res.ndviTrend
-
-      // 3. Current-tab trend chart.
-      const cfg = INDICES[state.currentIndex] || TRUE_COLOR
-      state.chartData = res.chartTrend
-      state.chartIndex = state.currentIndex
-      state.chartSubtitle = field.name + ' \u00b7 ' + observationCount(state.preferredLanguage, res.chartTrend.length, trendSource(state.currentIndex))
-      if (state.currentIndex !== 'rvi') state.ndviChartData = res.chartTrend
-      checkStress(res.chartTrend, null, null, state.currentIndex)
-
-      // 4. Rainfall + benchmark. A numeric 0 is a real reading, not "missing".
-      state.rainfallMm = res.rainfall
-      state.rainfallStatus = res.rainfall == null ? 'unavailable' : 'ready'
-      state.benchmarkValue = res.benchmark
-
-      setStatus('ready', cfg.name + ' field data loaded')
-    },
-  )
+      return
+    }
+    if (cached) {
+      finish(cached)
+      return
+    }
+    ee.getFieldBundle(
+      currentGeometry.value,
+      m.year, m.month,
+      activeMonths(),
+      state.currentIndex,
+      (res) => {
+        if (res) putApiCache(bundleKey, res, fieldBundleTtlMs(m.year, m.month))
+        finish(res)
+      },
+    )
+  })()
 }
 
 export function loadFieldById(id) {

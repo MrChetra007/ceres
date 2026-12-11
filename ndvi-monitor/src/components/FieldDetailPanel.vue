@@ -466,7 +466,7 @@ import {
 } from '../services/supabase'
 import { getRecentIndexValue, getRainfallDetail, getFieldHealthScore, polygonGeometry } from '../services/earthEngine'
 import { getWeatherContext } from '../services/weatherService'
-import { getAimCache, setAimCache } from '../services/aimScoreCache'
+import { setAimCache, loadAimCache, aimCacheKey } from '../services/aimScoreCache'
 import { buildDecision, localizeDecision } from '../services/decision'
 import { calcTrendChange } from '../services/trend'
 import { isHarvestedForMonth } from '../services/harvest'
@@ -587,6 +587,10 @@ const aimLoading = ref(false)
 const aimDetailsOpen = ref(false)
 const decisionDetailsOpen = ref(false)
 let aimReq = 0
+// In-flight requests keyed by field+month so the several watchers that call
+// loadAim() on one field open share a single Earth Engine request instead of
+// firing duplicates while the first callback is still pending.
+const aimInflight = new Map()
 
 const aimPhrase = computed(() => {
   if (!aim.value || !aim.value.phraseKey) return (aim.value && aim.value.phrase) || ''
@@ -609,6 +613,20 @@ const aimChips = computed(() => {
   }))
 })
 
+// Coalesce concurrent identical score requests into one Earth Engine call.
+// The promise always resolves (getFieldHealthScore's callback resolves with
+// null on error) and is removed once settled so a later refresh can retry.
+function fetchAimOnce(key, geometry, plantingDate, month) {
+  const existing = aimInflight.get(key)
+  if (existing) return existing
+  const p = new Promise((resolve) => {
+    getFieldHealthScore(geometry, plantingDate, (snap) => resolve(snap), month)
+  })
+  p.finally(() => aimInflight.delete(key))
+  aimInflight.set(key, p)
+  return p
+}
+
 async function loadAim() {
   const field = currentField.value
   if (!field || !state.eeReady) return
@@ -622,10 +640,10 @@ async function loadAim() {
   // and hero NDVI badge use) so the score follows the slider, not "now".
   const m = MONTHS[state.mainMonth]
   const month = m ? { year: m.year, month: m.month } : null
-  // Closed/reopened fields reuse the cached score (keyed by field + planting
-  // date + scrubbed month) instead of re-running Earth Engine compute — see
-  // aimScoreCache.js.
-  const cached = getAimCache(field, month)
+  // Closed/reopened fields reuse the cached score (memory, then IndexedDB —
+  // keyed by field + planting date + scrubbed month) instead of re-running
+  // Earth Engine compute. See aimScoreCache.js.
+  const cached = await loadAimCache(field, month)
   if (cached) {
     aim.value = cached
     aimLoading.value = false
@@ -636,12 +654,11 @@ async function loadAim() {
   const geometry = polygonGeometry(geom.coordinates)
   const req = ++aimReq
   aimLoading.value = true
-  getFieldHealthScore(geometry, field.plantingDate || null, (snap) => {
-    if (req !== aimReq) return
-    aim.value = snap
-    aimLoading.value = false
-    if (snap) setAimCache(field, snap, month)
-  }, month)
+  const snap = await fetchAimOnce(aimCacheKey(field, month), geometry, field.plantingDate || null, month)
+  if (req !== aimReq) return
+  aim.value = snap
+  aimLoading.value = false
+  if (snap) setAimCache(field, snap, month)
 }
 const status = computed(() => fieldStatus[state.currentFieldId] || null)
 const trend = computed(() => fieldTrends[state.currentFieldId] || null)
@@ -1746,7 +1763,9 @@ watch(() => state.benchmarkValue, () => {
 })
 watch(() => state.mainMonth, () => { updateMarker(); loadAim() })
 watch(() => state.currentFieldId, () => { aiExplanation.value = ''; aiTruncated.value = false; photos.value = []; state.photosLightboxIndex = null; loadPhotos(); aim.value = null; aimDetailsOpen.value = false; loadAim(); observations.value = []; latestAction.value = null; latestAlertId = null; obsModalOpen.value = false; loadObservations(); loadLatestAction() })
-watch(() => currentField.value && currentField.value.id, () => { loadWeather(); loadAim(); loadOfficialWeather() })
+// `loadAim` is intentionally NOT called here: the `currentFieldId` watcher
+// above already loads it, and the async/in-flight guard de-dupes the rest.
+watch(() => currentField.value && currentField.value.id, () => { loadWeather(); loadOfficialWeather() })
 watch(() => currentField.value && currentField.value.provinceCode, () => loadOfficialWeather())
 watch(() => state.infoPanelVisible, async (open) => {
   if (open && currentField.value) {

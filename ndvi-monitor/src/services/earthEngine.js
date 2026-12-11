@@ -33,27 +33,47 @@ async function postEE(action, payload, accessToken) {
   })
 }
 
+// Coalesce identical concurrent ee-data reads (same action + payload) into one
+// network/Earth Engine call. Several UI watchers can ask for the same bundle /
+// AIM score / status in the same tick; they all share the first in-flight
+// promise. Only in-flight requests are shared (never results), so a later
+// explicit refresh still reaches the server.
+const inflightCalls = new Map()
+
 async function callEE(action, payload) {
-  const t0 = performance.now()
-  const meta = payload && payload.months ? `${payload.months.length}mo` : ''
+  const dedupeKey = action + '|' + JSON.stringify(payload || {})
+  const existing = inflightCalls.get(dedupeKey)
+  if (existing) return existing
 
-  let session = await requireSession()
-  let res = await postEE(action, payload, session.access_token)
-  if (res.status === 401) {
-    session = await refreshSession()
-    res = await postEE(action, payload, session.access_token)
+  const p = (async () => {
+    const t0 = performance.now()
+    const meta = payload && payload.months ? `${payload.months.length}mo` : ''
+
+    let session = await requireSession()
+    let res = await postEE(action, payload, session.access_token)
+    if (res.status === 401) {
+      session = await refreshSession()
+      res = await postEE(action, payload, session.access_token)
+    }
+    let body = null
+    try { body = await res.json() } catch (e) { /* non-JSON error body */ }
+
+    const ms = Math.round(performance.now() - t0)
+    console.log(`[EE] ${action}${meta ? ' (' + meta + ')' : ''} — ${ms}ms`)
+
+    if (!res.ok || !body || body.ok === false) {
+      const msg = body && body.error ? String(body.error) : 'ee-data request failed (' + res.status + ')'
+      throw new Error(msg)
+    }
+    return body
+  })()
+
+  inflightCalls.set(dedupeKey, p)
+  try {
+    return await p
+  } finally {
+    inflightCalls.delete(dedupeKey)
   }
-  let body = null
-  try { body = await res.json() } catch (e) { /* non-JSON error body */ }
-
-  const ms = Math.round(performance.now() - t0)
-  console.log(`[EE] ${action}${meta ? ' (' + meta + ')' : ''} — ${ms}ms`)
-
-  if (!res.ok || !body || body.ok === false) {
-    const msg = body && body.error ? String(body.error) : 'ee-data request failed (' + res.status + ')'
-    throw new Error(msg)
-  }
-  return body
 }
 
 function fail(err) {

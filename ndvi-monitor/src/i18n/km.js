@@ -44,6 +44,7 @@ export default {
   "topbar.sign_in": "ចូល",
   "topbar.sign_in_sync": "ចូលដើម្បីធ្វើសមកាលកម្មវាល",
   "topbar.government": "រដ្ឋាភិបាល",
+  "topbar.admin": "អ្នកគ្រប់គ្រង",
   "topbar.my_fields": "វាលរបស់ខ្ញុំ",
   "topbar.go_to_ai": "ពិគ្រោះ AI",
   "topbar.settings": "ការកំណត់",
@@ -1012,4 +1013,25 @@ export default {
   "tut.st7_title": "ចាប់ផ្តើម",
   "tut.st7_body":
     "ឥឡូវនេះ អ្នកអាចចាប់ផ្តើមគូសតំបន់របស់អ្នក និងពិនិត្យស្ថានភាពវាលបាន។",
+
+  // Admin console (super_admin)
+  "admin.title": "ផ្ទាំងគ្រប់គ្រង",
+  "admin.subtitle": "គ្រប់គ្រងអ្នកប្រើប្រាស់ ការជាវ វាល និងការជូនដំណឹង។",
+  "admin.back_to_map": "ត្រលប់ទៅផែនទី",
+  "admin.tab_overview": "ទិដ្ឋភាពទូទៅ",
+  "admin.tab_users": "អ្នកប្រើប្រាស់",
+  "admin.tab_subscriptions": "ការជាវ",
+  "admin.tab_fields": "វាល",
+  "admin.tab_alerts": "ការជូនដំណឹង",
+  "admin.tab_audit": "កំណត់ហេតុ",
+  "admin.loading": "កំពុងផ្ទុក\u2026",
+  "admin.error": "មិនអាចផ្ទុកទិន្នន័យអ្នកគ្រប់គ្រងបានទេ។",
+  "admin.not_authorized": "អ្នកមិនមានសិទ្ធិអ្នកគ្រប់គ្រងទេ។",
+  "admin.coming_soon": "ផ្នែកនេះនឹងមកដល់ក្នុងដំណាក់កាលបន្ទាប់។",
+  "admin.refresh": "ផ្ទុកឡើងវិញ",
+  "admin.stats_users": "អ្នកប្រើប្រាស់",
+  "admin.stats_fields": "វាល",
+  "admin.stats_paid": "អ្នកប្រើប្រាស់បង់ប្រាក់",
+  "admin.stats_alerts": "ការជូនដំណឹង (24ម៉ោង)",
+  "admin.stats_admins": "អ្នកគ្រប់គ្រងកំពូល",
 };

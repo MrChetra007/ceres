@@ -62,8 +62,11 @@
               <i class="ti ti-crown"></i>{{ t('subs.plan_and_billing') }}
               <span class="tier-badge">{{ tierLabel }}</span>
             </button>
-            <button v-if="state.role === 'extension_viewer'" class="settings-item" @click="openGovernment">
+            <button v-if="state.role === 'extension_viewer' || state.role === 'super_admin'" class="settings-item" @click="openGovernment">
               <i class="ti ti-building-community"></i>{{ t('topbar.government') }}
+            </button>
+            <button v-if="state.role === 'super_admin'" class="settings-item" @click="openAdmin">
+              <i class="ti ti-shield-lock"></i>{{ t('topbar.admin') }}
             </button>
             <button class="settings-item" @click="chooseExport('png')"><i class="ti ti-photo"></i>{{ t('topbar.export_png') }}</button>
             <button class="settings-item" @click="chooseExport('pdf')"><i class="ti ti-file-text"></i>{{ t('topbar.export_pdf') }}</button>
@@ -141,8 +144,11 @@
             <i class="ti ti-crown"></i>{{ t('subs.plan_and_billing') }}
             <span class="tier-badge">{{ tierLabel }}</span>
           </button>
-          <button v-if="state.role === 'extension_viewer'" class="settings-item" @click="openGovernment">
+          <button v-if="state.role === 'extension_viewer' || state.role === 'super_admin'" class="settings-item" @click="openGovernment">
             <i class="ti ti-building-community"></i>{{ t('topbar.government') }}
+          </button>
+          <button v-if="state.role === 'super_admin'" class="settings-item" @click="openAdmin">
+            <i class="ti ti-shield-lock"></i>{{ t('topbar.admin') }}
           </button>
           <button
             class="settings-item"
@@ -316,6 +322,13 @@ function openGovernment() {
   hamburgerOpen.value = false
   userMenuOpen.value = false
   store.goToGovernment()
+}
+
+function openAdmin() {
+  settingsOpen.value = false
+  hamburgerOpen.value = false
+  userMenuOpen.value = false
+  store.goToAdmin()
 }
 
 function goCurrentLocation() {

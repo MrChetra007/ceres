@@ -54,6 +54,7 @@ types); only rice has a dedicated growth-stage model.
 - `NDVI_Field_Area_Patch.md` — field area (hectares) patch
 - `NDVI_Growth_Stage_Thresholds_Patch.md` — growth-stage-aware thresholds
 - `NDVI_LSWI_CHIRPS_Patch.md` — LSWI + CHIRPS rainfall patch
+- `super-admin-role-plan.md` — super_admin role + `/admin` dashboard build plan
 
 ## AI Task Prompts
 

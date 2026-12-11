@@ -340,7 +340,7 @@ onMounted(async () => {
   if (!state.roleLoaded) {
     await store.loadSubscription()
   }
-  if (state.role !== 'extension_viewer') {
+  if (state.role !== 'extension_viewer' && state.role !== 'super_admin') {
     store.goToMap()
     return
   }

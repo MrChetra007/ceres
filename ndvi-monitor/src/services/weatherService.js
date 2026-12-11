@@ -6,6 +6,8 @@
 // Display-only for now: nothing downstream (stress alerts, AI prompts, the
 // Telegram worker) consumes it yet.
 
+import { getCached, putCached } from './idbCache'
+
 const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast'
 const FORECAST_DAYS = 5
 const CACHE_TTL_MS = 15 * 60 * 1000
@@ -13,6 +15,7 @@ const CACHE_TTL_MS = 15 * 60 * 1000
 // geometry), so this never goes stale from a field boundary edit.
 const USE_CACHE = true
 const cache = new Map()
+const IDB_PREFIX = 'wx|'
 
 function cacheKey(lat, lng) {
   return lat.toFixed(4) + ',' + lng.toFixed(4)
@@ -49,6 +52,16 @@ export async function getWeatherContext(lat, lng) {
   const hit = USE_CACHE ? cache.get(key) : null
   if (hit && Date.now() - hit.ts < CACHE_TTL_MS) return hit.data
 
+  // Survive a reload within the short forecast window instead of re-fetching
+  // Open-Meteo for a field the user just looked at.
+  if (USE_CACHE) {
+    const persisted = await getCached(IDB_PREFIX + key)
+    if (persisted && Date.now() - (persisted.ts || 0) < CACHE_TTL_MS) {
+      cache.set(key, persisted)
+      return persisted.data
+    }
+  }
+
   const params = new URLSearchParams({
     latitude: String(lat),
     longitude: String(lng),
@@ -60,7 +73,11 @@ export async function getWeatherContext(lat, lng) {
   if (!res.ok) throw new Error('weather_unavailable')
   const raw = await res.json()
   const ctx = buildWeatherContext(raw)
-  if (USE_CACHE) cache.set(key, { ts: Date.now(), data: ctx })
+  if (USE_CACHE) {
+    const entry = { ts: Date.now(), data: ctx }
+    cache.set(key, entry)
+    putCached(IDB_PREFIX + key, entry, CACHE_TTL_MS)
+  }
   return ctx
 }
 
