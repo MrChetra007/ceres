@@ -218,10 +218,16 @@ function setCrop(f) {
   })
 }
 
-function removeField(f) {
+async function removeField(f) {
   if (!f) return
   const name = f.name || ''
-  if (!window.confirm(t('sidebar.delete_field_confirm', { name }))) return
+  const ok = await store.askConfirm({
+    title: t('sidebar.delete_field'),
+    message: t('sidebar.delete_field_confirm', { name }),
+    confirmText: t('common.delete'),
+    danger: true,
+  })
+  if (!ok) return
   store.deleteField(f.id)
 }
 </script>

@@ -635,9 +635,12 @@ function onFieldSaved() {
 
 async function removeField(row) {
   if (fieldDeleting.value) return
-  const ok = window.confirm(
-    t('admin.fields.delete_confirm', { name: row.name || row.id }),
-  )
+  const ok = await store.askConfirm({
+    title: t('admin.fields.delete'),
+    message: t('admin.fields.delete_confirm', { name: row.name || row.id }),
+    confirmText: t('common.delete'),
+    danger: true,
+  })
   if (!ok) return
   fieldDeleting.value = row.id
   try {
@@ -744,7 +747,12 @@ async function toggleCrop(row) {
 }
 
 async function removeCrop(row) {
-  const ok = window.confirm(t('admin.crops.delete_confirm', { name: row.name_en || row.id }))
+  const ok = await store.askConfirm({
+    title: t('admin.crops.delete'),
+    message: t('admin.crops.delete_confirm', { name: row.name_en || row.id }),
+    confirmText: t('common.delete'),
+    danger: true,
+  })
   if (!ok) return
   try {
     await deleteCrop(row.id)
@@ -829,9 +837,12 @@ async function changeRole(row, event) {
   }
 
   const roleLabel = t((roleOptions.find((r) => r.value === nextRole) || {}).key || '.')
-  const ok = window.confirm(
-    t('admin.users.confirm_role', { email: row.email || row.id, role: roleLabel }),
-  )
+  const ok = await store.askConfirm({
+    title: t('admin.users.role'),
+    message: t('admin.users.confirm_role', { email: row.email || row.id, role: roleLabel }),
+    confirmText: t('common.confirm'),
+    danger: false,
+  })
   if (!ok) {
     if (event && event.target) event.target.value = row.role
     return
@@ -952,7 +963,13 @@ function nextAlerts() {
 
 async function runWorker() {
   if (workerRunning.value) return
-  if (!window.confirm(t('admin.alerts.run_confirm'))) return
+  const ok = await store.askConfirm({
+    title: t('admin.alerts.run'),
+    message: t('admin.alerts.run_confirm'),
+    confirmText: t('admin.alerts.run'),
+    danger: false,
+  })
+  if (!ok) return
   workerRunning.value = true
   try {
     await triggerAlertsWorker()

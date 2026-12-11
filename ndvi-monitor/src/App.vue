@@ -1,6 +1,7 @@
 <template>
   <RouterView />
   <CheckoutModal />
+  <ConfirmDialog />
   <div id="toast-stack" class="toast-stack">
     <transition-group name="toast">
       <div
@@ -24,6 +25,7 @@
 <script setup>
 import { onMounted } from 'vue'
 import CheckoutModal from './components/CheckoutModal.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import { state, dismissToast } from './store'
 // import { maybeShowInstallInvite } from './services/pwa'
 

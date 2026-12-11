@@ -308,6 +308,17 @@ function invalidateChartCacheForField(fieldId) {
 export const datePicker = reactive({ visible: false, currentDate: null })
 export const cropPicker = reactive({ visible: false, currentValue: null })
 export const fieldModal = reactive({ visible: false, currentName: null, currentDate: null, currentCrop: null })
+// App-wide confirmation dialog (rendered once in App.vue). askConfirm() returns
+// a Promise<boolean> so callers can `if (!(await askConfirm(...))) return`.
+export const confirmDialog = reactive({
+  visible: false,
+  title: '',
+  message: '',
+  confirmText: '',
+  cancelText: '',
+  danger: true,
+})
+let confirmResolve = null
 let infoChart = null
 let loadingCount = 0
 const toastTimers = new Map()
@@ -358,6 +369,32 @@ export function dismissToast(id) {
   clearTimeout(toastTimers.get(id))
   toastTimers.delete(id)
   state.toasts = state.toasts.filter((t) => t.id !== id)
+}
+
+// Open the styled confirmation dialog. Resolves true when confirmed, false when
+// cancelled/dismissed. A second call resolves the pending one as false first.
+export function askConfirm(options) {
+  const opts = options || {}
+  if (confirmResolve) {
+    confirmResolve(false)
+    confirmResolve = null
+  }
+  confirmDialog.title = opts.title || ''
+  confirmDialog.message = opts.message || ''
+  confirmDialog.confirmText = opts.confirmText || ''
+  confirmDialog.cancelText = opts.cancelText || ''
+  confirmDialog.danger = opts.danger !== false
+  confirmDialog.visible = true
+  return new Promise((resolve) => {
+    confirmResolve = resolve
+  })
+}
+
+export function resolveConfirm(value) {
+  confirmDialog.visible = false
+  const resolve = confirmResolve
+  confirmResolve = null
+  if (resolve) resolve(!!value)
 }
 
 // A request reached Supabase without a valid user JWT (stale/expired session).
@@ -2376,9 +2413,13 @@ export async function importLocalFieldsIfAny() {
   let legacyFields
   try { legacyFields = JSON.parse(legacy) } catch (e) { return }
   if (!legacyFields || legacyFields.length === 0) return
-  const confirmed = window.confirm(
-    legacyFields.length + ' field(s) are still saved in this browser. Upload them to your account?'
-  )
+  const confirmed = await askConfirm({
+    title: 'Import saved fields',
+    message: legacyFields.length + ' field(s) are still saved in this browser. Upload them to your account?',
+    confirmText: 'Upload',
+    cancelText: 'Not now',
+    danger: false,
+  })
   if (!confirmed) { localStorage.setItem('ndvi_import_skipped', '1'); return }
   localStorage.removeItem('ndvi_import_skipped')
   for (let i = 0; i < legacyFields.length; i++) {

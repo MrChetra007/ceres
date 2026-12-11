@@ -297,8 +297,14 @@ function positionMenu() {
   }
 }
 
-function remove(a) {
-  if (!window.confirm(t("band.delete_confirm", { name: a.name }))) return;
+async function remove(a) {
+  const ok = await store.askConfirm({
+    title: t("band.delete_area"),
+    message: t("band.delete_confirm", { name: a.name }),
+    confirmText: t("common.delete"),
+    danger: true,
+  });
+  if (!ok) return;
   store.deleteAoi(a.id);
 }
 

@@ -1,6 +1,8 @@
 export default {
   // Common
   'common.cancel': 'Cancel',
+  'common.confirm': 'Confirm',
+  'common.delete': 'Delete',
   'common.save': 'Save',
   'common.close': 'Close',
   'common.edit': 'Edit',

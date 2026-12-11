@@ -1,6 +1,8 @@
 export default {
   // Common
   "common.cancel": "បោះបង់",
+  "common.confirm": "បញ្ជាក់",
+  "common.delete": "លុប",
   "common.save": "រក្សាទុក",
   "common.close": "បិទ",
   "common.edit": "កែប្រែ",
