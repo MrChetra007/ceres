@@ -66,6 +66,78 @@
         </div>
       </section>
 
+      <section v-else-if="tab === 'users'" class="admin-section">
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="ti ti-search"></i>
+            <input
+              v-model="usersSearch"
+              :placeholder="t('admin.users.search')"
+              @input="onUsersSearch"
+            />
+          </div>
+          <button class="admin-refresh" :disabled="usersLoading" @click="loadUsers">
+            <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+          </button>
+        </div>
+
+        <div v-if="usersLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="usersError" class="admin-state error">
+          <span>{{ t('admin.users.error') }}</span>
+          <button class="admin-refresh" @click="loadUsers">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!users.length" class="admin-state">{{ t('admin.users.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.users.email') }}</th>
+                <th>{{ t('admin.users.name') }}</th>
+                <th>{{ t('admin.users.role') }}</th>
+                <th>{{ t('admin.users.plan') }}</th>
+                <th>{{ t('admin.users.fields') }}</th>
+                <th>{{ t('admin.users.created') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in users" :key="row.id">
+                <td class="mono admin-email">{{ row.email || '—' }}</td>
+                <td>
+                  <div>{{ row.full_name || '—' }}</div>
+                  <div v-if="row.co_op_name" class="admin-sub">{{ row.co_op_name }}</div>
+                </td>
+                <td>
+                  <select
+                    class="admin-role-select"
+                    :value="row.role"
+                    :disabled="isSelf(row) || roleChanging === row.id"
+                    @change="changeRole(row, $event)"
+                  >
+                    <option v-for="r in roleOptions" :key="r.value" :value="r.value">
+                      {{ t(r.key) }}
+                    </option>
+                  </select>
+                </td>
+                <td>
+                  <span class="admin-tier" :class="row.subscription_tier">
+                    {{ t('subs.' + (row.subscription_tier || 'free')) }}
+                  </span>
+                  <span class="admin-sub">{{ row.subscription_status }}</span>
+                </td>
+                <td class="mono">{{ row.field_count }}</td>
+                <td class="mono">{{ formatDateShort(row.created_at) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="usersTotal > usersPageSize" class="admin-pager">
+          <button :disabled="usersOffset === 0 || usersLoading" @click="prevUsers">←</button>
+          <span class="mono">{{ usersPage }} / {{ usersPages }}</span>
+          <button :disabled="usersOffset + usersPageSize >= usersTotal || usersLoading" @click="nextUsers">→</button>
+        </div>
+      </section>
+
       <section v-else class="admin-section">
         <div class="admin-placeholder">
           <i class="ti ti-tools"></i>
@@ -77,10 +149,11 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { state } from '../store'
 import * as store from '../store'
 import { sb } from '../services/supabase'
+import { listUsers, setUserRole } from '../services/admin'
 import { useI18n } from '../i18n'
 
 const { t } = useI18n()
@@ -99,6 +172,121 @@ const tabs = [
   { id: 'alerts', key: 'admin.tab_alerts', icon: 'ti-bell' },
   { id: 'audit', key: 'admin.tab_audit', icon: 'ti-history' },
 ]
+
+// ── Users & roles ───────────────────────────────────────────────────────────
+const roleOptions = [
+  { value: 'farmer', key: 'admin.role_farmer' },
+  { value: 'extension_viewer', key: 'admin.role_extension' },
+  { value: 'super_admin', key: 'admin.role_super' },
+]
+
+const users = ref([])
+const usersTotal = ref(0)
+const usersLoading = ref(false)
+const usersError = ref(false)
+const usersSearch = ref('')
+const usersOffset = ref(0)
+const usersPageSize = 25
+const roleChanging = ref(null)
+let usersReq = 0
+let usersSearchTimer = null
+
+const usersPage = computed(() => Math.floor(usersOffset.value / usersPageSize) + 1)
+const usersPages = computed(() => Math.max(1, Math.ceil(usersTotal.value / usersPageSize)))
+
+function isSelf(row) {
+  return !!(state.supabaseUser && row && row.id === state.supabaseUser.id)
+}
+
+function formatDateShort(value) {
+  if (!value) return '—'
+  try {
+    return new Date(value).toLocaleDateString(
+      state.preferredLanguage === 'km' ? 'km-KH' : 'en',
+      { year: 'numeric', month: 'short', day: 'numeric' },
+    )
+  } catch (e) {
+    return '—'
+  }
+}
+
+async function loadUsers() {
+  const req = ++usersReq
+  usersLoading.value = true
+  usersError.value = false
+  try {
+    const rows = await listUsers({
+      search: usersSearch.value.trim() || null,
+      limit: usersPageSize,
+      offset: usersOffset.value,
+    })
+    if (req !== usersReq) return
+    users.value = Array.isArray(rows) ? rows : []
+    usersTotal.value = users.value.length ? Number(users.value[0].total_count || 0) : 0
+  } catch (e) {
+    if (req !== usersReq) return
+    users.value = []
+    usersTotal.value = 0
+    usersError.value = true
+  } finally {
+    if (req === usersReq) usersLoading.value = false
+  }
+}
+
+function onUsersSearch() {
+  clearTimeout(usersSearchTimer)
+  usersSearchTimer = setTimeout(() => {
+    usersOffset.value = 0
+    loadUsers()
+  }, 300)
+}
+
+function prevUsers() {
+  if (usersOffset.value <= 0) return
+  usersOffset.value = Math.max(0, usersOffset.value - usersPageSize)
+  loadUsers()
+}
+
+function nextUsers() {
+  if (usersOffset.value + usersPageSize >= usersTotal.value) return
+  usersOffset.value += usersPageSize
+  loadUsers()
+}
+
+async function changeRole(row, event) {
+  const nextRole = event && event.target ? event.target.value : row.role
+  if (!nextRole || nextRole === row.role) return
+  if (isSelf(row)) {
+    store.showToast(t('admin.users.cannot_change_self'))
+    if (event && event.target) event.target.value = row.role
+    return
+  }
+
+  const roleLabel = t((roleOptions.find((r) => r.value === nextRole) || {}).key || '.')
+  const ok = window.confirm(
+    t('admin.users.confirm_role', { email: row.email || row.id, role: roleLabel }),
+  )
+  if (!ok) {
+    if (event && event.target) event.target.value = row.role
+    return
+  }
+
+  roleChanging.value = row.id
+  try {
+    await setUserRole(row.id, nextRole)
+    store.showToast(t('admin.users.role_updated'))
+    await loadUsers()
+  } catch (e) {
+    store.showToast(t('admin.users.role_failed'))
+    if (event && event.target) event.target.value = row.role
+  } finally {
+    roleChanging.value = null
+  }
+}
+
+watch(tab, (next) => {
+  if (next === 'users') loadUsers()
+})
 
 function statValue(key) {
   if (!stats.value) return '—'
@@ -319,6 +507,150 @@ onMounted(async () => {
 .admin-stat-value {
   font-size: 28px;
   font-weight: 700;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel, #12161d);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  border-radius: 10px;
+  padding: 0 12px;
+  min-width: 240px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.admin-search .ti {
+  color: var(--text-faint, #626c79);
+}
+
+.admin-search input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--text);
+  padding: 10px 0;
+  font-size: 13px;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  background: var(--panel, #12161d);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 720px;
+}
+
+.admin-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim, #9aa4b1);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--panel-border, rgba(255, 255, 255, 0.06));
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.admin-email {
+  color: var(--text);
+}
+
+.admin-sub {
+  display: block;
+  color: var(--text-faint, #626c79);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.admin-role-select {
+  background: var(--panel-2, #171c24);
+  color: var(--text);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.admin-role-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-tier {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: var(--panel-2, #171c24);
+  color: var(--text-dim, #9aa4b1);
+}
+
+.admin-tier.individual {
+  background: var(--accent-dim, rgba(34, 201, 142, 0.16));
+  color: var(--accent, #22c98e);
+}
+
+.admin-tier.coop {
+  background: var(--amber-dim, rgba(245, 166, 35, 0.16));
+  color: var(--amber, #f5a623);
+}
+
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--text-dim, #9aa4b1);
+}
+
+.admin-pager button {
+  background: var(--panel-2, #171c24);
+  color: var(--text);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.admin-pager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .admin-placeholder {
