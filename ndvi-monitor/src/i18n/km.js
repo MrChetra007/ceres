@@ -492,6 +492,7 @@ export default {
   "sidebar.set_crop": "កំណត់ដំណាំ",
   "sidebar.edit_field": "កែសម្រួលព្រំដីវាល",
   "sidebar.delete_field": "លុបវាល",
+  "sidebar.delete_field_confirm": "លុបវាល \"{name}\"? សកម្មភាពនេះមិនអាចត្រលប់វិញបានទេ។",
   "sidebar.no_fields":
     "មិនទាន់មានវាលទេ សូមគូសចតុកោណ ឬពហុកោណលើផែនទីដើម្បីបន្ថែមវាលដំបូងរបស់អ្នក។",
   "sidebar.no_match": "គ្មានវាលណាត្រូវនឹងតម្រានេះទេ។",

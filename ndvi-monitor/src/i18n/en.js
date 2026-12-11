@@ -458,6 +458,7 @@ export default {
   'sidebar.set_crop': 'Set crop',
   'sidebar.edit_field': 'Edit field boundary',
   'sidebar.delete_field': 'Delete field',
+  'sidebar.delete_field_confirm': 'Delete the field "{name}"? This cannot be undone.',
   'sidebar.no_fields': 'No fields yet — draw a rectangle or polygon on the map to add your first one.',
   'sidebar.no_match': 'No fields match this filter.',
   'sidebar.cancel_draw': 'Cancel drawing (Esc)',

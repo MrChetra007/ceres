@@ -67,7 +67,7 @@
         </div>
 
         <div v-if="areaWarning(f)" class="field-area-warning">{{ areaWarning(f) }}</div>
-        <button class="delete-btn" @click.stop="store.deleteField(f.id)" :title="t('sidebar.delete_field')">&#10005;</button>
+        <button class="delete-btn" @click.stop="removeField(f)" :title="t('sidebar.delete_field')">&#10005;</button>
       </div>
 
       <p v-if="state.fields.length === 0" class="sidebar-hint">{{ t('sidebar.no_fields') }}</p>
@@ -216,5 +216,12 @@ function setCrop(f) {
       store.updateField(f.id, { crop_name: c.typed || null, crop_english: c.english || null })
     })
   })
+}
+
+function removeField(f) {
+  if (!f) return
+  const name = f.name || ''
+  if (!window.confirm(t('sidebar.delete_field_confirm', { name }))) return
+  store.deleteField(f.id)
 }
 </script>
