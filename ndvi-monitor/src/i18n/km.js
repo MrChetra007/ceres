@@ -1135,4 +1135,11 @@ export default {
   "admin.alerts.run_confirm": "ដំណើរការ alerts worker ឥឡូវសម្រាប់អ្នកប្រើប្រាស់ទាំងអស់?",
   "admin.alerts.run_queued": "បានដាក់ alerts worker ក្នុងជួរ។",
   "admin.alerts.run_failed": "មិនអាចចាប់ផ្តើម alerts worker បានទេ។",
+  "admin.audit.empty": "មិនទាន់មានសកម្មភាពអ្នកគ្រប់គ្រងទេ។",
+  "admin.audit.error": "មិនអាចផ្ទុកកំណត់ហេតុបានទេ។",
+  "admin.audit.when": "ពេលវេលា",
+  "admin.audit.admin": "អ្នកគ្រប់គ្រង",
+  "admin.audit.action": "សកម្មភាព",
+  "admin.audit.target": "គោលដៅ",
+  "admin.audit.details": "ព័ត៌មានលម្អិត",
 };

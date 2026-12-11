@@ -202,6 +202,7 @@ where id = '<extension-viewer-user-uuid>';
 - `ee-data` **v70** was deployed 2026-11-25 with GCI + NDRE (both visual-only) plus all v68/v69 tile-cache and parallel-evaluation work. That note is historical: the audit branch adds the SAVI/EVI reflectance fix, the shared trend helper and the `s2Collection` bulk-trend mask; **those changes are not verified as deployed from this environment**. Deploys use `supabase/functions/ee-data/index.ts`; the stale `index.js` has all caching disabled.
 - `migrations/021_add_gci_index.sql` and `022_add_ndre_index.sql` applied: both `ee_tile_cache` and `ee_trend_cache` index CHECK constraints now include `gci` and `ndre`.
 - Audit migrations **023** (subscription/security) and **024** (harvest date) are in the repo but were **not applied here**. Apply 023/024, deploy `ee-data` + `consult-ai` + `ee-alerts-worker` + the matching client build, then invalidate the SAVI/EVI cache rows — see `docs/FIX_REPORT.md` §7 for the order.
+- **Admin console (`super_admin`):** `migrations/025_super_admin.sql` adds the role, `profiles.email`, `admin_audit_log` and the guarded `admin_*` RPCs; the `/admin` UI (users/roles, subscriptions, fields, alerts, audit) is built on the client. **025 is not applied here** — apply it, promote the first admin, then deploy the client build. See `docs/features/super-admin-role-plan.md`.
 - Tests: `npm test` runs `tests/trend.test.js`, `tests/stages.test.js`, `tests/harvest.test.js` (22 tests). `npm run build` is still the frontend smoke check; it does not type-check Edge Functions.
 - Stale `index.js` duplicates still exist beside `ee-data`, `consult-ai` and `ee-alerts-worker`; which entrypoint is live is **unverified**. Deploy/verify the `.ts` files explicitly.
 - PWA files exist but are **disabled** intentionally.
@@ -314,6 +315,7 @@ The browser never authenticates directly with Earth Engine.
 - Roles:
   - `farmer` (default)
   - `extension_viewer`
+  - `super_admin` (admin console — see §6.1)
 - Role changes are manual in SQL; users cannot change their own role.
 - RLS is owner-only for `fields`, `aois`, `alerts_log`, `profiles`, and `billing_events`.
 - `get_commune_stress_summary()` is a `security definer` RPC:
@@ -325,6 +327,15 @@ The browser never authenticates directly with Earth Engine.
 - The `/government` route guard is UX only; the database RPC is the real boundary.
 - Self-service billing/role edits: `migrations/023_lock_subscription_security.sql` adds the `protect_profile_billing` trigger and revokes the privileged RPCs (`set_subscription_tier`, `upgrade_my_subscription`, `finalize_aba_payment`, `redeem_link_code`, `cleanup_expired_link_codes`) down to `service_role`; `cancel_my_subscription` stays available to authenticated users. **Apply 023** — until then the old “update own profile” hole remains. `consult-ai` also verifies the JWT user owns the requested `fieldId` before any service-role read/write.
 - The role guard from 019 remains: users cannot change their own `role`.
+
+### 6.1 Admin console (`super_admin`) — built, migration not applied
+
+- `/admin` (lazy route) is guarded to `super_admin`; the link appears in the TopBar menu. `super_admin` may also view `/government`.
+- All admin data access goes through guarded `SECURITY DEFINER` RPCs from `migrations/025_super_admin.sql`: users/roles, subscriptions + billing history, fields view/edit/delete, alerts list + worker trigger, and the audit log. Every RPC re-checks `is_super_admin()`; no broad RLS was added and no service-role key reaches the browser.
+- `profiles.role` now allows `super_admin`; `profiles.email` is added/backfilled; `admin_audit_log` records every mutation. The role/email guard was switched from `auth.role()` to `current_user` so definer RPCs can write while direct user edits stay blocked.
+- **025 is in the repo but NOT applied.** Apply it, then promote the first admin with `update public.profiles set role='super_admin' where id='<uuid>';`. The worker button also needs the Vault `service_role_key` secret (003).
+- Frontend: `src/services/admin.js` wrappers + `src/views/AdminDashboard.vue` (`AdminSubscriptionModal`, `AdminFieldModal`); EN/KM `admin.*` strings.
+- Plan/build log: `docs/features/super-admin-role-plan.md`.
 
 ---
 
@@ -518,6 +529,7 @@ supabase functions deploy trigger-alerts-worker
 # Audit migrations (owner runs; not applied by the AI)
 psql -v ON_ERROR_STOP=1 -f .\migrations\023_lock_subscription_security.sql
 psql -v ON_ERROR_STOP=1 -f .\migrations\024_harvest_date.sql
+psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql
 
 # Invalidate pre-fix SAVI/EVI server caches AFTER deploying ee-data
 psql -v ON_ERROR_STOP=1 -c "delete from public.ee_tile_cache where index in ('savi','evi'); delete from public.ee_trend_cache where index in ('savi','evi');"
@@ -596,4 +608,5 @@ After any significant change:
 24. Confirm the hero always shows “Image <date> · N days old” (or “Image date unavailable”), and rainfall distinguishes loading / not loaded / unavailable / `0 mm`.
 25. Security: with 023 applied, a direct `profiles` PATCH of `subscription_*`/`max_*` fails; privileged RPCs fail for authenticated; `consult-ai` returns 403 for another user’s field id.
 26. `npm test` passes (trend, stage parity, harvest); `npm run build` succeeds.
+27. As `super_admin`, open `/admin`; confirm overview stats, user search/role change, subscription edit, field edit/delete, alerts list + worker queue, and audit rows. As `farmer`/`extension_viewer`, confirm `/admin` redirects to `/map` and admin RPCs are rejected.
 ```

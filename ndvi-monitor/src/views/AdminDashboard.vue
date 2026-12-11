@@ -341,6 +341,53 @@
         </div>
       </section>
 
+      <section v-else-if="tab === 'audit'" class="admin-section">
+        <div class="admin-toolbar">
+          <span></span>
+          <button class="admin-refresh" :disabled="auditLoading" @click="loadAudit">
+            <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+          </button>
+        </div>
+
+        <div v-if="auditLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="auditError" class="admin-state error">
+          <span>{{ t('admin.audit.error') }}</span>
+          <button class="admin-refresh" @click="loadAudit">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!audit.length" class="admin-state">{{ t('admin.audit.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.audit.when') }}</th>
+                <th>{{ t('admin.audit.admin') }}</th>
+                <th>{{ t('admin.audit.action') }}</th>
+                <th>{{ t('admin.audit.target') }}</th>
+                <th>{{ t('admin.audit.details') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in audit" :key="row.id">
+                <td class="mono">{{ formatDateTime(row.created_at) }}</td>
+                <td class="mono">{{ row.admin_email || '—' }}</td>
+                <td>{{ row.action }}</td>
+                <td>
+                  <div>{{ row.target_type || '—' }}</div>
+                  <div v-if="row.target_id" class="admin-sub mono">{{ shortId(row.target_id) }}</div>
+                </td>
+                <td class="admin-msg mono" :title="formatDetails(row.details)">{{ formatDetails(row.details) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="auditTotal > auditPageSize" class="admin-pager">
+          <button :disabled="auditOffset === 0 || auditLoading" @click="prevAudit">←</button>
+          <span class="mono">{{ auditPage }} / {{ auditPages }}</span>
+          <button :disabled="auditOffset + auditPageSize >= auditTotal || auditLoading" @click="nextAudit">→</button>
+        </div>
+      </section>
+
       <section v-else class="admin-section">
         <div class="admin-placeholder">
           <i class="ti ti-tools"></i>
@@ -370,7 +417,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { state } from '../store'
 import * as store from '../store'
 import { sb } from '../services/supabase'
-import { listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker } from '../services/admin'
+import { listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker, listAuditLog } from '../services/admin'
 import { useI18n } from '../i18n'
 import AdminSubscriptionModal from './AdminSubscriptionModal.vue'
 import AdminFieldModal from './AdminFieldModal.vue'
@@ -730,10 +777,68 @@ async function runWorker() {
   }
 }
 
+// ── Audit log ───────────────────────────────────────────────────────────────
+const audit = ref([])
+const auditTotal = ref(0)
+const auditLoading = ref(false)
+const auditError = ref(false)
+const auditOffset = ref(0)
+const auditPageSize = 50
+let auditReq = 0
+
+const auditPage = computed(() => Math.floor(auditOffset.value / auditPageSize) + 1)
+const auditPages = computed(() => Math.max(1, Math.ceil(auditTotal.value / auditPageSize)))
+
+function formatDetails(value) {
+  if (value == null) return '—'
+  try {
+    return JSON.stringify(value)
+  } catch (e) {
+    return String(value)
+  }
+}
+
+function shortId(value) {
+  if (!value) return '—'
+  return String(value).slice(0, 8)
+}
+
+async function loadAudit() {
+  const req = ++auditReq
+  auditLoading.value = true
+  auditError.value = false
+  try {
+    const rows = await listAuditLog({ limit: auditPageSize, offset: auditOffset.value })
+    if (req !== auditReq) return
+    audit.value = Array.isArray(rows) ? rows : []
+    auditTotal.value = audit.value.length ? Number(audit.value[0].total_count || 0) : 0
+  } catch (e) {
+    if (req !== auditReq) return
+    audit.value = []
+    auditTotal.value = 0
+    auditError.value = true
+  } finally {
+    if (req === auditReq) auditLoading.value = false
+  }
+}
+
+function prevAudit() {
+  if (auditOffset.value <= 0) return
+  auditOffset.value = Math.max(0, auditOffset.value - auditPageSize)
+  loadAudit()
+}
+
+function nextAudit() {
+  if (auditOffset.value + auditPageSize >= auditTotal.value) return
+  auditOffset.value += auditPageSize
+  loadAudit()
+}
+
 watch(tab, (next) => {
   if (next === 'users' || next === 'subscriptions') loadUsers()
   else if (next === 'fields') loadFields()
   else if (next === 'alerts') loadAlerts()
+  else if (next === 'audit') loadAudit()
 })
 
 function statValue(key) {

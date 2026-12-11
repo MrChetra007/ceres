@@ -1,6 +1,6 @@
 # Super-admin role — build plan
 
-**Status:** Phase A complete (migration generated) · Phase B complete (frontend shell) · Phase C complete (users & roles) · Phase D complete (subscriptions & billing) · Phase E complete (fields view/edit) · Phase F complete (alerts & worker)
+**Status:** Phase A complete (migration generated) · Phase B complete (frontend shell) · Phase C complete (users & roles) · Phase D complete (subscriptions & billing) · Phase E complete (fields view/edit) · Phase F complete (alerts & worker) · Phase G complete (audit log) · Phase H docs complete (DB apply + live smoke still pending)
 **Created:** 2026-12-11
 **Depends on:** `012_subscription_tiers.sql`, `014_aba_payway_integration.sql`, `019_roles_and_commune_summary.sql`, `023_lock_subscription_security.sql`
 **Next free migration:** `025_super_admin.sql`
@@ -151,8 +151,19 @@ language + sign-out) and stays mobile-safe.
 - [x] **Phase D — Subscriptions & billing:** plan table + `AdminSubscriptionModal` (tier/status/source/renewal/limits/AI) with per-user billing events + payments.
 - [x] **Phase E — Fields view/edit:** Fields tab (search/pagination) + `AdminFieldModal` (name/crop/dates/location/consent) + delete with confirm.
 - [x] **Phase F — Alerts list + worker trigger:** Alerts tab (search/pagination) + "Run alerts now" via `admin_trigger_alerts_worker` (pg_net + Vault).
-- [ ] **Phase G — Audit log UI.**
-- [ ] **Phase H — Verification, docs, rollout notes.**
+- [x] **Phase G — Audit log UI:** read-only, paginated `admin_audit_log` table in the Admin console.
+- [x] **Phase H — Verification & docs:** build + tests pass, `PROJECT_CONTEXT.md` updated; applying 025 and the live smoke test remain the owner's step.
+
+---
+
+## 9. Rollout (when applying)
+
+1. Apply the migration: `psql -v ON_ERROR_STOP=1 -f .\migrations\025_super_admin.sql`.
+2. Promote the first admin: `update public.profiles set role = 'super_admin' where id = '<uuid>';`.
+3. Confirm the Vault `service_role_key` secret exists (used by the alerts cron in `003`) before using "Run alerts now".
+4. Deploy the frontend build (`npm run build` → upload `dist/`). No Edge Function deploy is required.
+5. Smoke test as `farmer` / `extension_viewer` (redirect + RPC rejection) and as `super_admin` (users, subscriptions, fields, alerts, audit).
+6. Optional: verify `admin_audit_log` receives a row after each mutation.
 
 ---
 

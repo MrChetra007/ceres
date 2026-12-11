@@ -1053,4 +1053,11 @@ export default {
   'admin.alerts.run_confirm': 'Run the alerts worker now for all users?',
   'admin.alerts.run_queued': 'Alerts worker queued.',
   'admin.alerts.run_failed': 'Could not trigger the alerts worker.',
+  'admin.audit.empty': 'No admin actions yet.',
+  'admin.audit.error': 'Could not load the audit log.',
+  'admin.audit.when': 'When',
+  'admin.audit.admin': 'Admin',
+  'admin.audit.action': 'Action',
+  'admin.audit.target': 'Target',
+  'admin.audit.details': 'Details',
 }
