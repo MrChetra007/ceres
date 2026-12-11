@@ -5,9 +5,9 @@
 <script setup>
 import { onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { state } from '../store'
-import * as store from '../store'
-import { useI18n } from '../i18n'
+import { state } from '../../store'
+import * as store from '../../store'
+import { useI18n } from '../../i18n'
 
 const route = useRoute()
 const router = useRouter()

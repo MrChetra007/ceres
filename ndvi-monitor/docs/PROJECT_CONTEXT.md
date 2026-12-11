@@ -247,7 +247,7 @@ ndvi-monitor/
 │   ├── data/cropCalendar.js     # bundled crop catalogue fallback (generated)
 │   ├── router/index.js          # /, /map, /government, /admin, /pricing, /billing
 │   ├── components/              # map, panels, sidebar, modals, pickers
-│   ├── views/                   # LandingPage, MapView, GovernmentDashboard, AdminDashboard, Pricing
+│   ├── views/                   # public/, farmer/, government/, admin/, legacy/ (role-grouped)
 │   ├── services/
 │   │   ├── earthEngine.js       # thin client for ee-data
 │   │   ├── supabase.js          # Supabase client + auth + field/area CRUD
@@ -345,7 +345,7 @@ The browser never authenticates directly with Earth Engine.
 - **Crop calendar management:** `migrations/027_crop_calendar.sql` adds the readable `public.crops` table (authenticated SELECT only) plus guarded `admin_upsert_crop` / `admin_set_crop_active` / `admin_delete_crop` RPCs. Admin → Crops edits the catalogue; saving refreshes the client catalogue via `src/services/cropCatalogApi.js`.
 - `profiles.role` now allows `super_admin`; `profiles.email` is added/backfilled; `admin_audit_log` records every mutation. The role/email guard was switched from `auth.role()` to `current_user` so definer RPCs can write while direct user edits stay blocked.
 - **025 / 026 / 027 are in the repo but NOT applied here.** Apply 025, promote the first admin with `update public.profiles set role='super_admin' where id='<uuid>';`, then apply 026 and 027. The worker button also needs the Vault `service_role_key` secret (003).
-- Frontend: `src/services/admin.js` wrappers + `src/views/AdminDashboard.vue` (`AdminSubscriptionModal`, `AdminFieldModal`, `AdminCropModal`); EN/KM `admin.*` strings.
+- Frontend: `src/services/admin.js` wrappers + `src/views/admin/AdminDashboard.vue` (`AdminSubscriptionModal`, `AdminFieldModal`, `AdminCropModal`); EN/KM `admin.*` strings.
 - Plan/build log: `docs/features/super-admin-role-plan.md`.
 
 ---

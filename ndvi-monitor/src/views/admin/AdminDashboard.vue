@@ -492,16 +492,16 @@
 
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { state } from '../store'
-import * as store from '../store'
-import { sb } from '../services/supabase'
+import { state } from '../../store'
+import * as store from '../../store'
+import { sb } from '../../services/supabase'
 import {
   listUsers, setUserRole, listFields, deleteField, listAlerts, triggerAlertsWorker, listAuditLog,
   listCrops, setCropActive, deleteCrop,
-} from '../services/admin'
-import { loadCropCatalogFromDb } from '../services/cropCatalogApi'
-import { monthLabel } from '../services/cropCalendar'
-import { useI18n } from '../i18n'
+} from '../../services/admin'
+import { loadCropCatalogFromDb } from '../../services/cropCatalogApi'
+import { monthLabel } from '../../services/cropCalendar'
+import { useI18n } from '../../i18n'
 import AdminSubscriptionModal from './AdminSubscriptionModal.vue'
 import AdminFieldModal from './AdminFieldModal.vue'
 import AdminCropModal from './AdminCropModal.vue'

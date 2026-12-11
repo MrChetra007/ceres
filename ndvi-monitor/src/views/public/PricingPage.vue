@@ -33,16 +33,16 @@
 </template>
 
 <script setup>
-import { state } from '../store'
-import * as store from '../store'
-import PricingCards from '../components/PricingCards.vue'
-import { useI18n } from '../i18n'
-import logo1 from '../assets/logos-icons/logo1-opt.png'
+import { state } from '../../store'
+import * as store from '../../store'
+import PricingCards from '../../components/PricingCards.vue'
+import { useI18n } from '../../i18n'
+import logo1 from '../../assets/logos-icons/logo1-opt.png'
 
 const { t } = useI18n()
 
 function go(path) {
-  import('../router/index.js').then((m) => m.default.push(path))
+  import('../../router/index.js').then((m) => m.default.push(path))
 }
 </script>
 

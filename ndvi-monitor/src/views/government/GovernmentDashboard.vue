@@ -129,12 +129,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { state } from '../store'
-import * as store from '../store'
-import { sb } from '../services/supabase'
-import { listProvinces, listDistricts } from '../services/adminBoundaries'
-import { getProvinceWeather } from '../services/dataefService'
-import { useI18n } from '../i18n'
+import { state } from '../../store'
+import * as store from '../../store'
+import { sb } from '../../services/supabase'
+import { listProvinces, listDistricts } from '../../services/adminBoundaries'
+import { getProvinceWeather } from '../../services/dataefService'
+import { useI18n } from '../../i18n'
 
 const { t, lang } = useI18n()
 

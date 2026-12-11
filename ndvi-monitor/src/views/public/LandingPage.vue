@@ -476,15 +476,15 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useRouter } from "vue-router";
-import { state } from "../store.js";
-import * as store from "../store.js";
-import { sb } from "../services/supabase.js";
-import { landingIndices } from "../data/landing-indices.js";
-import logo1 from "../assets/logos-icons/logo1-opt.png";
-import IndexSection from "../components/landing-page/IndexSection.vue";
-import PricingCards from "../components/PricingCards.vue";
-// import { promptInstall } from "../services/pwa"; // disabled while diagnosing production loading
-import { useI18n } from "../i18n";
+import { state } from "../../store.js";
+import * as store from "../../store.js";
+import { sb } from "../../services/supabase.js";
+import { landingIndices } from "../../data/landing-indices.js";
+import logo1 from "../../assets/logos-icons/logo1-opt.png";
+import IndexSection from "../../components/landing-page/IndexSection.vue";
+import PricingCards from "../../components/PricingCards.vue";
+// import { promptInstall } from "../../services/pwa"; // disabled while diagnosing production loading
+import { useI18n } from "../../i18n";
 
 const { t } = useI18n();
 const leaving = ref(false);
@@ -517,7 +517,7 @@ function enter() {
   leaving.value = true;
   setTimeout(() => {
     store.dismissLanding();
-    import("../router/index.js").then((m) => {
+    import("../../router/index.js").then((m) => {
       const router = m.default;
       if (router.currentRoute.value.path !== "/map") router.push("/map");
     });

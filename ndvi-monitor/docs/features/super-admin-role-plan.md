@@ -107,9 +107,10 @@ update public.profiles set role = 'super_admin' where id = '<your-user-uuid>';
 | `src/router/index.js` | add lazy `/admin` route; guard to `super_admin`; let `super_admin` also view `/government` |
 | `src/components/TopBar.vue` | add "Admin" menu item for `super_admin` (desktop + mobile) |
 | `src/services/admin.js` *(new)* | thin `sb.rpc('admin_*')` wrappers |
-| `src/views/AdminDashboard.vue` *(new)* | Overview / Users / Subscriptions / Fields / Alerts / Audit sections |
-| `src/components/AdminSubscriptionModal.vue` *(new)* | edit tier, status, renewal, limits |
-| `src/components/AdminFieldModal.vue` *(new)* | edit field metadata + location codes |
+| `src/views/admin/AdminDashboard.vue` *(new)* | Overview / Users / Subscriptions / Fields / Crops / Alerts / Audit sections |
+| `src/views/admin/AdminSubscriptionModal.vue` *(new)* | edit tier, status, renewal, limits |
+| `src/views/admin/AdminFieldModal.vue` *(new)* | edit field metadata + location codes |
+| `src/views/admin/AdminCropModal.vue` *(new)* | add/edit crops, names, aliases, planting/harvest windows |
 | `src/i18n/en.js`, `src/i18n/km.js` | `admin.*` keys |
 | `src/styles/admin.css` *(new, optional)* | admin page styling (design tokens) |
 

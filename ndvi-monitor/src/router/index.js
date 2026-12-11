@@ -1,22 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { state, loadSubscription } from '../store'
-import LandingPage from '../views/LandingPage.vue'
+import LandingPage from '../views/public/LandingPage.vue'
 
 const routes = [
   { path: '/', name: 'landing', component: LandingPage },
-  { path: '/map', name: 'map', component: () => import('../views/MapView.vue') },
+  { path: '/map', name: 'map', component: () => import('../views/farmer/MapView.vue') },
   {
     path: '/government',
     name: 'government',
-    component: () => import('../views/GovernmentDashboard.vue'),
+    component: () => import('../views/government/GovernmentDashboard.vue'),
   },
   {
     path: '/admin',
     name: 'admin',
-    component: () => import('../views/AdminDashboard.vue'),
+    component: () => import('../views/admin/AdminDashboard.vue'),
   },
-  { path: '/pricing', name: 'pricing', component: () => import('../views/PricingPage.vue') },
-  { path: '/billing', name: 'billing', component: () => import('../views/BillingRedirect.vue') },
+  { path: '/pricing', name: 'pricing', component: () => import('../views/public/PricingPage.vue') },
+  { path: '/billing', name: 'billing', component: () => import('../views/public/BillingRedirect.vue') },
 ]
 
 const router = createRouter({

@@ -131,9 +131,9 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
-import { state } from '../store'
-import { setSubscription, listBillingEvents, listPayments } from '../services/admin'
-import { useI18n } from '../i18n'
+import { state } from '../../store'
+import { setSubscription, listBillingEvents, listPayments } from '../../services/admin'
+import { useI18n } from '../../i18n'
 
 const props = defineProps({
   user: { type: Object, required: true },

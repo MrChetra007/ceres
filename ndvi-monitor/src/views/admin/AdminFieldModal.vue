@@ -77,9 +77,9 @@
 
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import AdminLocationPicker from '../components/AdminLocationPicker.vue'
-import { updateField } from '../services/admin'
-import { useI18n } from '../i18n'
+import AdminLocationPicker from '../../components/AdminLocationPicker.vue'
+import { updateField } from '../../services/admin'
+import { useI18n } from '../../i18n'
 
 const props = defineProps({
   field: { type: Object, required: true },

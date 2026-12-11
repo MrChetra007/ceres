@@ -1305,9 +1305,9 @@
 
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue";
-import { state } from "../store.js";
-import * as store from "../store.js";
-import PricingCards from "../components/PricingCards.vue";
+import { state } from "../../store.js";
+import * as store from "../../store.js";
+import PricingCards from "../../components/PricingCards.vue";
 
 const leaving = ref(false);
 
@@ -1396,7 +1396,7 @@ function enter() {
   leaving.value = true;
   setTimeout(() => {
     store.dismissLanding();
-    import("../router/index.js").then((m) => {
+    import("../../router/index.js").then((m) => {
       const router = m.default;
       if (router.currentRoute.value.path !== "/map") router.push("/map");
     });
@@ -1905,9 +1905,9 @@ function initGlobe(container) {
 }
 
 onMounted(async () => {
-  const router = (await import("../router/index.js")).default;
+  const router = (await import("../../router/index.js")).default;
   const { data } = await (
-    await import("../services/supabase.js")
+    await import("../../services/supabase.js")
   ).sb.auth.getSession();
   if (data.session && data.session.user) {
     router.replace("/map");

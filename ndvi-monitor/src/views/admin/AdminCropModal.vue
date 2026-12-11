@@ -152,9 +152,9 @@
 
 <script setup>
 import { computed, h, ref, onMounted, onBeforeUnmount } from 'vue'
-import { upsertCrop } from '../services/admin'
-import { monthLabel } from '../services/cropCalendar'
-import { useI18n } from '../i18n'
+import { upsertCrop } from '../../services/admin'
+import { monthLabel } from '../../services/cropCalendar'
+import { useI18n } from '../../i18n'
 
 const props = defineProps({
   crop: { type: Object, default: null },
