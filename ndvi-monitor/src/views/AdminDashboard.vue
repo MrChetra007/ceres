@@ -138,12 +138,169 @@
         </div>
       </section>
 
+      <section v-else-if="tab === 'subscriptions'" class="admin-section">
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="ti ti-search"></i>
+            <input
+              v-model="usersSearch"
+              :placeholder="t('admin.subs.search')"
+              @input="onUsersSearch"
+            />
+          </div>
+          <button class="admin-refresh" :disabled="usersLoading" @click="loadUsers">
+            <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+          </button>
+        </div>
+
+        <div v-if="usersLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="usersError" class="admin-state error">
+          <span>{{ t('admin.subs.error') }}</span>
+          <button class="admin-refresh" @click="loadUsers">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!users.length" class="admin-state">{{ t('admin.subs.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.subs.email') }}</th>
+                <th>{{ t('admin.subs.tier') }}</th>
+                <th>{{ t('admin.subs.status') }}</th>
+                <th>{{ t('admin.subs.renews') }}</th>
+                <th>{{ t('admin.subs.aois') }}</th>
+                <th>{{ t('admin.subs.hectares') }}</th>
+                <th>{{ t('admin.subs.ai') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in users" :key="row.id">
+                <td>
+                  <div class="mono admin-email">{{ row.email || '—' }}</div>
+                  <div v-if="row.full_name || row.co_op_name" class="admin-sub">
+                    {{ row.full_name || '' }}<span v-if="row.co_op_name"> · {{ row.co_op_name }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="admin-tier" :class="row.subscription_tier">
+                    {{ t('subs.' + (row.subscription_tier || 'free')) }}
+                  </span>
+                </td>
+                <td>{{ t(statusKey(row.subscription_status)) }}</td>
+                <td class="mono">{{ row.subscription_renews_at ? formatDateShort(row.subscription_renews_at) : '—' }}</td>
+                <td class="mono">{{ row.max_aois }}</td>
+                <td class="mono">{{ row.max_hectares }}</td>
+                <td>{{ row.consult_ai_enabled ? t('admin.subs.on') : t('admin.subs.off') }}</td>
+                <td>
+                  <button class="admin-link-btn" @click="openSub(row)">
+                    <i class="ti ti-edit"></i>{{ t('admin.subs.edit') }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="usersTotal > usersPageSize" class="admin-pager">
+          <button :disabled="usersOffset === 0 || usersLoading" @click="prevUsers">←</button>
+          <span class="mono">{{ usersPage }} / {{ usersPages }}</span>
+          <button :disabled="usersOffset + usersPageSize >= usersTotal || usersLoading" @click="nextUsers">→</button>
+        </div>
+      </section>
+
+      <section v-else-if="tab === 'fields'" class="admin-section">
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i class="ti ti-search"></i>
+            <input
+              v-model="fieldsSearch"
+              :placeholder="t('admin.fields.search')"
+              @input="onFieldsSearch"
+            />
+          </div>
+          <button class="admin-refresh" :disabled="fieldsLoading" @click="loadFields">
+            <i class="ti ti-refresh"></i>{{ t('admin.refresh') }}
+          </button>
+        </div>
+
+        <div v-if="fieldsLoading" class="admin-state">{{ t('admin.loading') }}</div>
+        <div v-else-if="fieldsError" class="admin-state error">
+          <span>{{ t('admin.fields.error') }}</span>
+          <button class="admin-refresh" @click="loadFields">{{ t('admin.refresh') }}</button>
+        </div>
+        <div v-else-if="!fields.length" class="admin-state">{{ t('admin.fields.empty') }}</div>
+        <div v-else class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>{{ t('admin.fields.name') }}</th>
+                <th>{{ t('admin.fields.owner') }}</th>
+                <th>{{ t('admin.fields.area') }}</th>
+                <th>{{ t('admin.fields.planting') }}</th>
+                <th>{{ t('admin.fields.harvest') }}</th>
+                <th>{{ t('admin.fields.location') }}</th>
+                <th>{{ t('admin.fields.shared') }}</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in fields" :key="row.id">
+                <td>
+                  <div>{{ row.name || '—' }}</div>
+                  <div v-if="row.crop_name || row.crop_english" class="admin-sub">
+                    {{ row.crop_name || '' }}<span v-if="row.crop_name && row.crop_english"> · </span>{{ row.crop_english || '' }}
+                  </div>
+                </td>
+                <td class="mono">{{ row.owner_email || '—' }}</td>
+                <td class="mono">{{ areaText(row) }}</td>
+                <td class="mono">{{ row.planting_date || '—' }}</td>
+                <td class="mono">{{ row.harvest_date || '—' }}</td>
+                <td class="mono">{{ locationText(row) }}</td>
+                <td>{{ row.share_with_authorities ? t('admin.subs.on') : t('admin.subs.off') }}</td>
+                <td class="admin-row-actions">
+                  <button class="admin-link-btn" @click="openField(row)">
+                    <i class="ti ti-edit"></i>{{ t('admin.fields.edit') }}
+                  </button>
+                  <button
+                    class="admin-link-btn danger"
+                    :disabled="fieldDeleting === row.id"
+                    @click="removeField(row)"
+                  >
+                    <i class="ti ti-trash"></i>{{ t('admin.fields.delete') }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div v-if="fieldsTotal > fieldsPageSize" class="admin-pager">
+          <button :disabled="fieldsOffset === 0 || fieldsLoading" @click="prevFields">←</button>
+          <span class="mono">{{ fieldsPage }} / {{ fieldsPages }}</span>
+          <button :disabled="fieldsOffset + fieldsPageSize >= fieldsTotal || fieldsLoading" @click="nextFields">→</button>
+        </div>
+      </section>
+
       <section v-else class="admin-section">
         <div class="admin-placeholder">
           <i class="ti ti-tools"></i>
           <p>{{ t('admin.coming_soon') }}</p>
         </div>
       </section>
+
+      <AdminSubscriptionModal
+        v-if="subUser"
+        :user="subUser"
+        @close="subUser = null"
+        @saved="onSubSaved"
+      />
+
+      <AdminFieldModal
+        v-if="fieldRow"
+        :field="fieldRow"
+        @close="fieldRow = null"
+        @saved="onFieldSaved"
+      />
     </main>
   </div>
 </template>
@@ -153,8 +310,10 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { state } from '../store'
 import * as store from '../store'
 import { sb } from '../services/supabase'
-import { listUsers, setUserRole } from '../services/admin'
+import { listUsers, setUserRole, listFields, deleteField } from '../services/admin'
 import { useI18n } from '../i18n'
+import AdminSubscriptionModal from './AdminSubscriptionModal.vue'
+import AdminFieldModal from './AdminFieldModal.vue'
 
 const { t } = useI18n()
 
@@ -188,8 +347,121 @@ const usersSearch = ref('')
 const usersOffset = ref(0)
 const usersPageSize = 25
 const roleChanging = ref(null)
+const subUser = ref(null)
 let usersReq = 0
 let usersSearchTimer = null
+
+const statusKeys = {
+  active: 'admin.subs.status_active',
+  trialing: 'admin.subs.status_trialing',
+  past_due: 'admin.subs.status_past_due',
+  canceled: 'admin.subs.status_canceled',
+}
+
+function statusKey(status) {
+  return statusKeys[status] || status || '—'
+}
+
+// ── Fields ──────────────────────────────────────────────────────────────────
+const fields = ref([])
+const fieldsTotal = ref(0)
+const fieldsLoading = ref(false)
+const fieldsError = ref(false)
+const fieldsSearch = ref('')
+const fieldsOffset = ref(0)
+const fieldsPageSize = 25
+const fieldRow = ref(null)
+const fieldDeleting = ref(null)
+let fieldsReq = 0
+let fieldsSearchTimer = null
+
+const fieldsPage = computed(() => Math.floor(fieldsOffset.value / fieldsPageSize) + 1)
+const fieldsPages = computed(() => Math.max(1, Math.ceil(fieldsTotal.value / fieldsPageSize)))
+
+function areaText(row) {
+  return row.area_ha != null ? Number(row.area_ha).toFixed(2) : '—'
+}
+
+function locationText(row) {
+  const parts = [row.province_code, row.commune_code].filter(Boolean)
+  return parts.length ? parts.join(' / ') : '—'
+}
+
+async function loadFields() {
+  const req = ++fieldsReq
+  fieldsLoading.value = true
+  fieldsError.value = false
+  try {
+    const rows = await listFields({
+      search: fieldsSearch.value.trim() || null,
+      limit: fieldsPageSize,
+      offset: fieldsOffset.value,
+    })
+    if (req !== fieldsReq) return
+    fields.value = Array.isArray(rows) ? rows : []
+    fieldsTotal.value = fields.value.length ? Number(fields.value[0].total_count || 0) : 0
+  } catch (e) {
+    if (req !== fieldsReq) return
+    fields.value = []
+    fieldsTotal.value = 0
+    fieldsError.value = true
+  } finally {
+    if (req === fieldsReq) fieldsLoading.value = false
+  }
+}
+
+function onFieldsSearch() {
+  clearTimeout(fieldsSearchTimer)
+  fieldsSearchTimer = setTimeout(() => {
+    fieldsOffset.value = 0
+    loadFields()
+  }, 300)
+}
+
+function prevFields() {
+  if (fieldsOffset.value <= 0) return
+  fieldsOffset.value = Math.max(0, fieldsOffset.value - fieldsPageSize)
+  loadFields()
+}
+
+function nextFields() {
+  if (fieldsOffset.value + fieldsPageSize >= fieldsTotal.value) return
+  fieldsOffset.value += fieldsPageSize
+  loadFields()
+}
+
+function openField(row) {
+  fieldRow.value = row
+}
+
+function onFieldSaved() {
+  fieldRow.value = null
+  store.showToast(t('admin.fields.saved'))
+  loadFields()
+  loadStats()
+}
+
+async function removeField(row) {
+  if (fieldDeleting.value) return
+  const ok = window.confirm(
+    t('admin.fields.delete_confirm', { name: row.name || row.id }),
+  )
+  if (!ok) return
+  fieldDeleting.value = row.id
+  try {
+    await deleteField(row.id)
+    store.showToast(t('admin.fields.deleted'))
+    if (fields.value.length === 1 && fieldsOffset.value > 0) {
+      fieldsOffset.value = Math.max(0, fieldsOffset.value - fieldsPageSize)
+    }
+    await loadFields()
+    loadStats()
+  } catch (e) {
+    store.showToast(t('admin.fields.delete_failed'))
+  } finally {
+    fieldDeleting.value = null
+  }
+}
 
 const usersPage = computed(() => Math.floor(usersOffset.value / usersPageSize) + 1)
 const usersPages = computed(() => Math.max(1, Math.ceil(usersTotal.value / usersPageSize)))
@@ -284,8 +556,21 @@ async function changeRole(row, event) {
   }
 }
 
+// ── Subscriptions ───────────────────────────────────────────────────────────
+function openSub(row) {
+  subUser.value = row
+}
+
+function onSubSaved() {
+  subUser.value = null
+  store.showToast(t('admin.subs.saved'))
+  loadUsers()
+  loadStats()
+}
+
 watch(tab, (next) => {
-  if (next === 'users') loadUsers()
+  if (next === 'users' || next === 'subscriptions') loadUsers()
+  else if (next === 'fields') loadFields()
 })
 
 function statValue(key) {
@@ -651,6 +936,41 @@ onMounted(async () => {
 .admin-pager button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.admin-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--panel-2, #171c24);
+  color: var(--text);
+  border: 1px solid var(--panel-border, rgba(255, 255, 255, 0.08));
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.admin-link-btn:hover {
+  border-color: var(--accent, #22c98e);
+  color: var(--accent, #22c98e);
+}
+
+.admin-link-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-link-btn.danger:hover {
+  border-color: var(--red, #ef5b5b);
+  color: var(--red, #ef5b5b);
+}
+
+.admin-row-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .admin-placeholder {
