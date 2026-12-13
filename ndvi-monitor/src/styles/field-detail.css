@@ -203,20 +203,6 @@
   color: var(--text);
 }
 
-.stage-bar {
-  height: 6px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 999px;
-  overflow: hidden;
-}
-
-.stage-fill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent), var(--amber));
-  border-radius: 999px;
-}
-
 .stage-days {
   margin: 6px 0 0;
   font-size: 11px;
@@ -961,8 +947,81 @@
 .calendar-status.out {
   color: var(--amber);
 }
+
+/* ---- Crop timeline (whole-season visual) ---- */
+.timeline-card {
+  border-left: 3px solid var(--accent);
+}
+.timeline-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  margin-top: 8px;
+}
+.timeline-seg {
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(0, 0, 0, 0.28);
+  transition: background 0.2s;
+}
+.timeline-seg:last-child {
+  border-right: 0;
+}
+.timeline-seg.on {
+  background: linear-gradient(90deg, var(--accent), var(--amber));
+}
+.timeline-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+}
+.timeline-scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+}
+.timeline-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.timeline-caption {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--text);
+}
+.timeline-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text);
+  flex: 0 0 auto;
+}
+
 @media (max-width: 520px) {
   .calendar-grid {
     grid-template-columns: 1fr;
+  }
+  .timeline-scale {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
   }
 }

@@ -1077,6 +1077,13 @@ export default {
   'calendar.out_window': 'The planting date is outside the usual planting window ({windows}).',
   'calendar.unknown': 'Not known',
   'calendar.disclaimer': 'National seasonal reference \u2014 local rainfall, irrigation, variety and elevation can shift these windows.',
+  // Crop timeline (field panel, whole-season visual)
+  'timeline.heading': 'Crop timeline',
+  'timeline.harvest_expected': 'Est. harvest',
+  'timeline.day_of': 'Day {day} of ~{total}',
+  'timeline.before_planting': 'Not planted yet',
+  'timeline.complete': 'Season complete',
+  'timeline.viewing': 'Date being viewed',
 
   // Admin — crop calendar
   'admin.tab_crops': 'Crops',

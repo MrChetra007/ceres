@@ -1159,6 +1159,13 @@ export default {
   "calendar.out_window": "កាលបរិច្ឆេទដាំស្ថិតនៅក្រៅរដូវដាំធម្មតា ({windows})។",
   "calendar.unknown": "មិនស្គាល់",
   "calendar.disclaimer": "ជាឯកសារយោងរដូវតាមប្រទេស — ទឹកភ្លៀង ប្រព័ន្ធទឹក ពូជ និងកម្ពស់ដី អាចផ្លាស់ប្តូររដូវទាំងនេះ។",
+  // Crop timeline (field panel, whole-season visual)
+  "timeline.heading": "កាលវិភាគដំណាំ",
+  "timeline.harvest_expected": "ច្រូតប៉ាន់ស្មាន",
+  "timeline.day_of": "ថ្ងៃទី {day} ក្នុងចំណោម ~{total}",
+  "timeline.before_planting": "មិនទាន់ដាំ",
+  "timeline.complete": "រដូវបានបញ្ចប់",
+  "timeline.viewing": "កាលបរិច្ឆេទកំពុងមើល",
 
   // Admin — crop calendar
   "admin.tab_crops": "ដំណាំ",

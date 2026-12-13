@@ -110,10 +110,44 @@
       <div v-if="!harvestedForView" class="detail-section stage-card">
         <p class="detail-card-label">{{ t('field.growth_stage') }}</p>
         <p class="stage-name">{{ stageName }}</p>
-        <div class="stage-bar">
-          <span class="stage-fill" :style="{ width: stagePct + '%' }"></span>
-        </div>
         <p class="stage-days mono">{{ stageDaysText }}</p>
+      </div>
+
+      <!-- Crop timeline: whole-season view (planting → harvest) with the crop's
+           growth-stage segments and a marker for the date being viewed. Uses the
+           real harvest date when set, else the catalogue's typical duration.
+           Timing context only — it never changes the decision tier. -->
+      <div v-if="cropTimeline" class="detail-section timeline-card">
+        <div class="season-head">
+          <p class="detail-card-label">{{ t('timeline.heading') }}</p>
+          <span class="season-window">{{ cropTimelineDuration }}</span>
+        </div>
+        <div class="timeline-track" role="img" :aria-label="t('timeline.heading')">
+          <span
+            v-for="(seg, i) in cropTimeline.segments"
+            :key="'tl-' + i"
+            class="timeline-seg"
+            :class="{ on: timelineActiveIndex === i }"
+            :style="{ width: seg.pct + '%' }"
+            :title="timelineSegTitle(seg)"
+          ></span>
+          <span
+            class="timeline-marker"
+            :style="{ left: cropTimeline.markerPct + '%' }"
+            :title="t('timeline.viewing')"
+          ></span>
+        </div>
+        <div class="timeline-scale">
+          <span class="timeline-end">
+            <i class="ti ti-plant-2"></i>{{ t('calendar.planting') }} · {{ cropTimelinePlantingLabel }}
+          </span>
+          <span class="timeline-end">
+            {{ cropTimelineHarvestLabel }} ·
+            {{ cropTimeline.harvestDate ? t('calendar.harvest') : t('timeline.harvest_expected') }}
+          </span>
+        </div>
+        <p class="timeline-caption"><span class="timeline-dot"></span>{{ cropTimelineCaption }}</p>
+        <p class="season-disclaimer">{{ t('calendar.disclaimer') }}</p>
       </div>
 
       <!-- Seasonal timing nudge (Phase 3): stage-timed guidance that does not
@@ -485,7 +519,7 @@ import FieldHarvestModal from './FieldHarvestModal.vue'
 import { resolveLocation, getProvinceName } from '../services/adminBoundaries'
 import { getProvinceWeather } from '../services/dataefService'
 import { buildChartConfig } from '../services/chart'
-import { INDICES, MONTHS, CONSULT_AI_URL } from '../config'
+import { INDICES, MONTHS, CONSULT_AI_URL, RICE_GROWTH_STAGES, GENERIC_GROWTH_STAGES } from '../config'
 import { sb, requireSession, refreshSession } from '../services/supabase'
 import {
   loadFieldPhotos,
@@ -502,6 +536,7 @@ import { buildDecision, localizeDecision } from '../services/decision'
 import { calcTrendChange } from '../services/trend'
 import { isHarvestedForMonth } from '../services/harvest'
 import { seasonNudge } from '../services/season'
+import { isRiceCrop } from '../services/crops'
 import {
   resolveCalendarCrop,
   windowsLabel,
@@ -1139,12 +1174,6 @@ const stageDaysText = computed(() => {
   if (d == null || d < 0) return '\u2014'
   return t('field.day_since_planting', { day: d })
 })
-const stagePct = computed(() => {
-  const d = growthStageDays.value
-  if (d == null || d < 0) return 0
-  return Math.min(100, Math.round((d / 120) * 100))
-})
-
 const stressTone = computed(() => {
   if (prePlanting.value) return 'tone-blue'
   const cls = heroStatus.value && heroStatus.value.badgeClass
@@ -1208,6 +1237,136 @@ const cropCalendarWindow = computed(() => {
     text: t('calendar.out_window', { windows: cropCalendarPlanting.value || t('calendar.unknown') }),
   }
 })
+
+// ── Crop timeline (whole season) ───────────────────────────────────────────
+// A single visual bar for THIS field's season: planting → harvest, split into
+// the crop's growth-stage segments, with a marker at the date being viewed.
+// Season length = the real harvest_date when set, else the catalogue's typical
+// duration, else the stage table's last day. This replaces the old fixed-120-day
+// progress bar; like the crop calendar it is timing context only, never a
+// decision input.
+const cropTimeline = computed(() => {
+  const f = currentField.value
+  if (!f || !f.plantingDate || harvestedForView.value) return null
+  const plantingMs = new Date(f.plantingDate + 'T00:00:00').getTime()
+  if (isNaN(plantingMs)) return null
+
+  const table = isRiceCrop(f.cropEnglish) ? RICE_GROWTH_STAGES : GENERIC_GROWTH_STAGES
+  const lastStageDay = table[table.length - 1].maxDay
+
+  // Total season length in days (this field's, not a fixed 120).
+  let seasonDays = null
+  let harvestDate = null
+  if (f.harvestDate) {
+    const harvestMs = new Date(f.harvestDate + 'T00:00:00').getTime()
+    if (!isNaN(harvestMs) && harvestMs > plantingMs) {
+      seasonDays = Math.round((harvestMs - plantingMs) / 86400000)
+      harvestDate = f.harvestDate
+    }
+  }
+  if (seasonDays == null) {
+    const dur = cropCalendar.value && cropCalendar.value.durationDays
+    const max = dur ? (dur[1] != null ? dur[1] : dur[0]) : null
+    if (max != null && max > 0) seasonDays = Math.round(max)
+  }
+  if (seasonDays == null || seasonDays < 1) seasonDays = lastStageDay
+  seasonDays = Math.min(Math.max(seasonDays, 30), 1095)
+
+  // Stage segments clipped to the season length. Any catalogue duration that
+  // runs past the stage table is folded into the final stage.
+  const segments = []
+  let start = 0
+  for (const s of table) {
+    const end = Math.min(s.maxDay, seasonDays)
+    if (end > start) {
+      segments.push({
+        stage: s.stage,
+        name: stageNameKm(state.preferredLanguage, s.stage),
+        startDay: start,
+        endDay: end,
+        pct: ((end - start) / seasonDays) * 100,
+      })
+    }
+    start = s.maxDay
+    if (start >= seasonDays) break
+  }
+  if (start < seasonDays) {
+    const last = table[table.length - 1]
+    const prev = segments[segments.length - 1]
+    if (prev && prev.stage === last.stage) {
+      prev.pct += ((seasonDays - start) / seasonDays) * 100
+      prev.endDay = seasonDays
+    } else {
+      segments.push({
+        stage: last.stage,
+        name: stageNameKm(state.preferredLanguage, last.stage),
+        startDay: start,
+        endDay: seasonDays,
+        pct: ((seasonDays - start) / seasonDays) * 100,
+      })
+    }
+  }
+
+  const elapsed = growthStageDays.value
+  const day = elapsed == null ? 0 : elapsed
+  const beforePlanting = day < 0
+  const complete = day > seasonDays
+  const markerDay = Math.max(0, Math.min(day, seasonDays))
+  const rawPct = seasonDays > 0 ? (markerDay / seasonDays) * 100 : 0
+  const markerPct = Math.min(98.5, Math.max(1.5, rawPct))
+
+  return {
+    seasonDays,
+    segments,
+    markerDay,
+    markerPct,
+    beforePlanting,
+    complete,
+    plantingDate: f.plantingDate,
+    harvestDate,
+  }
+})
+
+const cropTimelinePlantingLabel = computed(() =>
+  cropTimeline.value
+    ? formatDate(cropTimeline.value.plantingDate, state.preferredLanguage)
+    : '',
+)
+const cropTimelineHarvestLabel = computed(() => {
+  const tl = cropTimeline.value
+  if (!tl) return ''
+  if (tl.harvestDate) return formatDate(tl.harvestDate, state.preferredLanguage)
+  const d = new Date(tl.plantingDate + 'T00:00:00')
+  d.setDate(d.getDate() + tl.seasonDays)
+  return formatDate(d, state.preferredLanguage)
+})
+const cropTimelineDuration = computed(() => {
+  const tl = cropTimeline.value
+  if (!tl) return null
+  const days = state.preferredLanguage === 'km' ? toKhmerDigits(tl.seasonDays) : tl.seasonDays
+  return days + ' ' + (state.preferredLanguage === 'km' ? 'ថ្ងៃ' : 'days')
+})
+const cropTimelineCaption = computed(() => {
+  const tl = cropTimeline.value
+  if (!tl) return ''
+  if (tl.beforePlanting) return t('timeline.before_planting')
+  if (tl.complete) return t('timeline.complete')
+  const day = state.preferredLanguage === 'km' ? toKhmerDigits(tl.markerDay) : tl.markerDay
+  const total = state.preferredLanguage === 'km' ? toKhmerDigits(tl.seasonDays) : tl.seasonDays
+  return t('timeline.day_of', { day, total })
+})
+const timelineActiveIndex = computed(() => {
+  const tl = cropTimeline.value
+  if (!tl || tl.beforePlanting) return -1
+  const i = tl.segments.findIndex((s) => tl.markerDay >= s.startDay && tl.markerDay < s.endDay)
+  return i === -1 ? tl.segments.length - 1 : i
+})
+function timelineSegTitle(seg) {
+  const km = state.preferredLanguage === 'km'
+  const a = km ? toKhmerDigits(seg.startDay) : seg.startDay
+  const b = km ? toKhmerDigits(seg.endDay) : seg.endDay
+  return seg.name + ' \u00b7 ' + a + '\u2013' + b + ' ' + (km ? 'ថ្ងៃ' : 'd')
+}
 
 // ── Phase 1 decision card ──────────────────────────────────────────────────
 // The deterministic tier is computed from the SAME signals already on screen
