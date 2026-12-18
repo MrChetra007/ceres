@@ -1,0 +1,4420 @@
+{
+  "dataset_name": "Cambodia Common Crops and Seasonal Calendar",
+  "dataset_id": "ceres_cambodia_crop_catalog_v1",
+  "schema_version": "1.1.0",
+  "country": {
+    "name": "Cambodia",
+    "iso2": "KH",
+    "iso3": "KHM"
+  },
+  "language": [
+    "km",
+    "en"
+  ],
+  "created_date": "2026-12-11",
+  "purpose": "Initial research-backed crop catalogue for Ceres NDVI Crop Monitor. Use crop identities and broad seasonal windows to seed a curated database; do not treat this as a farm-level agronomic prescription; includes a separate research-backed starter catalogue of Cambodian rice varieties. This version also includes a crop-agnostic crop_varieties collection for variety records across multiple crop types.",
+  "coverage": {
+    "crop_count": 63,
+    "scope": "Commonly cultivated Cambodian field crops, vegetables, fruits, plantation crops, spices and aromatic plants.",
+    "ranking_note": "The Cambodia Agriculture Survey 2025 provides nationally representative evidence for its listed crops and reports household prevalence for selected crops. Additional crops are included as useful catalogue candidates, not ranked claims.",
+    "geographic_note": "Cambodia is not climatically uniform. The calendar is a national starting point; local rainfall, irrigation, elevation, soil, variety and planting system can shift windows.",
+    "rice_variety_count": 26,
+    "rice_variety_note": "Separate cultivar layer; variety records do not replace the four rice crop/system entries in crops.",
+    "variety_count": 56,
+    "variety_scope": "Research-backed variety records across rice, maize, cassava, mung bean, soybean, sesame and peanut. Records distinguish released, reported, trial-evaluated and pending-release material; this is not a complete national seed register."
+  },
+  "season_definitions": [
+    {
+      "season_id": "early_wet",
+      "name_en": "Early wet season",
+      "name_kh": "ដើមរដូវវស្សា",
+      "months": [
+        "April",
+        "May",
+        "June",
+        "July"
+      ],
+      "notes": "Onset of reliable rains; actual onset varies by year and province."
+    },
+    {
+      "season_id": "main_wet",
+      "name_en": "Main wet season",
+      "name_kh": "រដូវវស្សា",
+      "months": [
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October"
+      ],
+      "notes": "Main rainfed season for lowland rice and many field crops."
+    },
+    {
+      "season_id": "cool_dry",
+      "name_en": "Cool dry season",
+      "name_kh": "រដូវប្រាំងត្រជាក់",
+      "months": [
+        "November",
+        "December",
+        "January",
+        "February"
+      ],
+      "notes": "Primary open-field vegetable season in the Cambodia vegetable-production study."
+    },
+    {
+      "season_id": "hot_dry",
+      "name_en": "Hot dry season",
+      "name_kh": "រដូវប្រាំងក្តៅ",
+      "months": [
+        "March",
+        "April",
+        "May"
+      ],
+      "notes": "Water stress can limit production; off-season crops require suitable water and management."
+    },
+    {
+      "season_id": "dry_irrigated",
+      "name_en": "Dry season / irrigated",
+      "name_kh": "រដូវប្រាំងមានប្រព័ន្ធទឹក",
+      "months": [
+        "November",
+        "December",
+        "January",
+        "February",
+        "March",
+        "April"
+      ],
+      "notes": "Second-season rice and other crops are possible where irrigation or residual soil moisture is available."
+    }
+  ],
+  "calendar_methodology": {
+    "month_numbering": "1=January through 12=December. start_month/end_month may be null when no reliable national month window is assigned.",
+    "duration_definition": "For annual crops, typical_growing_duration_days is an indicative sowing-to-first-harvest or maturity range, not a guaranteed crop-cycle length. For perennial crops it is null; years_to_first_harvest may be supplied where useful.",
+    "seasonality_definition": "Planting windows and harvest windows are separate. A perennial tree's planting window does not imply its fruit harvest window.",
+    "confidence_levels": {
+      "high": "Supported by Cambodia-specific national/FAO seasonal evidence.",
+      "medium": "Supported by Cambodia-specific studies or broad regional practice, but varies materially by province/system.",
+      "low": "Indicative candidate window or crop duration; verify with local extension officers, seed suppliers or farmers before using as advice."
+    },
+    "important_warning": "Do not calculate or display exact growth stages from a low-confidence calendar without a locally verified variety and planting date. Do not use these dates alone to trigger Ceres act/scout decisions."
+  },
+  "crops": [
+    {
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "kh": "ស្រូវធម្មតា",
+        "en": "Non-aromatic rice"
+      },
+      "scientific_name": "Oryza sativa",
+      "category": "cereal",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        110,
+        180
+      ],
+      "planting_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "sowing_or_transplanting",
+          "confidence": "high",
+          "note": "Main wet-season crop; actual planting varies by rainfall, landscape and variety."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "sowing_or_transplanting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January"
+          ],
+          "note": "Secondary irrigated crop; only where water is available."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "harvest",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January"
+          ],
+          "note": "Main wet-season harvest commonly extends into November-January."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": 3,
+          "end_month": 5,
+          "activity": "harvest",
+          "confidence": "high",
+          "note": "Dry-season harvest generally occurs around March-May."
+        }
+      ],
+      "calendar_confidence": "high",
+      "notes": [
+        "CAS 2025 identifies non-aromatic paddy as Cambodia's most widely reported crop.",
+        "Duration is a broad variety/system range, not a fixed stage model."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_GIEWS_2025",
+        "FAO_GIEWS_CURRENT",
+        "FAO_TROPICAL_SOILS"
+      ],
+      "cas_2025_household_holdings_thousands": 1192
+    },
+    {
+      "crop_id": "rice_aromatic",
+      "name": {
+        "kh": "ស្រូវក្រអូប",
+        "en": "Aromatic rice"
+      },
+      "scientific_name": "Oryza sativa",
+      "category": "cereal",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        120,
+        180
+      ],
+      "planting_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "sowing_or_transplanting",
+          "confidence": "high",
+          "note": "Predominantly wet-season; photoperiod-sensitive varieties may have narrower timing."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": null,
+          "end_month": null,
+          "activity": "not_typical",
+          "confidence": "low",
+          "note": "Many Cambodian aromatic varieties are associated with the wet season; do not assume all aromatic varieties suit dry-season production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "harvest",
+          "confidence": "high",
+          "note": "Commonly harvested in the late wet season/early dry season; variety and transplanting date matter."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Includes Cambodian fragrant rice varieties; do not equate all aromatic rice with one variety or duration."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_GIEWS_2025"
+      ],
+      "cas_2025_household_holdings_thousands": 344
+    },
+    {
+      "crop_id": "rice_glutinous",
+      "name": {
+        "kh": "ស្រូវដំណើប",
+        "en": "Glutinous (sticky) rice"
+      },
+      "scientific_name": "Oryza sativa",
+      "category": "cereal",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        100,
+        160
+      ],
+      "planting_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "sowing_or_transplanting",
+          "confidence": "medium",
+          "note": "General wet-season rice window; variety and local water control matter."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 10,
+          "end_month": 1,
+          "activity": "harvest",
+          "confidence": "medium",
+          "note": "Broad late wet-season to early dry-season window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 lists glutinous rice among rice types but does not publish a separate national calendar."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_GIEWS_2025"
+      ]
+    },
+    {
+      "crop_id": "maize",
+      "name": {
+        "kh": "ពោត",
+        "en": "Maize / Corn"
+      },
+      "scientific_name": "Zea mays",
+      "category": "cereal",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        100,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "sowing",
+          "confidence": "high",
+          "note": "Main season; much of the crop is planted during the wet-season onset."
+        },
+        {
+          "season": "secondary_dry",
+          "start_month": 2,
+          "end_month": 4,
+          "activity": "sowing",
+          "confidence": "high",
+          "note": "Secondary crop where residual moisture or irrigation is adequate."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "main_wet",
+          "start_month": 9,
+          "end_month": 12,
+          "activity": "harvest",
+          "confidence": "high",
+          "note": "Main wet-season crop harvest."
+        },
+        {
+          "season": "secondary_dry",
+          "start_month": 6,
+          "end_month": 8,
+          "activity": "harvest",
+          "confidence": "high",
+          "note": "Secondary dry-season crop harvest."
+        }
+      ],
+      "calendar_confidence": "high",
+      "notes": [
+        "CAS 2025 reports maize as a major cereal; FAO identifies a main wet and smaller dry-season crop."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_GIEWS_2025",
+        "FAO_GIEWS_CURRENT",
+        "GEOGLAM_CALENDAR"
+      ]
+    },
+    {
+      "crop_id": "upland_rice",
+      "name": {
+        "kh": "ស្រូវចម្ការ",
+        "en": "Upland rice"
+      },
+      "scientific_name": "Oryza sativa",
+      "category": "cereal",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        110,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "upland_wet",
+          "start_month": 6,
+          "end_month": 7,
+          "activity": "direct_seeding",
+          "confidence": "medium",
+          "note": "Cambodian upland study reports sowing from late June to mid-July."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "upland_wet",
+          "start_month": 10,
+          "end_month": 11,
+          "activity": "harvest",
+          "confidence": "medium",
+          "note": "Cambodian upland study reports harvest from mid-October to mid-November."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Upland rice is distinct from lowland paddy systems; use field type and water regime."
+      ],
+      "evidence_source_ids": [
+        "CAMBODIA_UPLAND_STUDY",
+        "CAS2025"
+      ]
+    },
+    {
+      "crop_id": "cassava",
+      "name": {
+        "kh": "ដំឡូងមី",
+        "en": "Cassava"
+      },
+      "scientific_name": "Manihot esculenta",
+      "category": "root_tuber",
+      "life_cycle": "annual_or_long_cycle",
+      "typical_growing_duration_days": [
+        270,
+        365
+      ],
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 4,
+          "end_month": 6,
+          "activity": "planting_stem_cuttings",
+          "confidence": "high",
+          "note": "Often planted near the beginning of the rainy season; local planting can vary."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "maturity_window",
+          "start_month": 1,
+          "end_month": 3,
+          "activity": "harvest",
+          "confidence": "medium",
+          "note": "A common harvest window for May-planted crops around 8–11 months later; staggered harvest is common."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "CAS 2025 identifies cassava as the dominant root/tuber crop by area.",
+        "A Cambodian upland study reports planting in early May and harvesting at around 10 months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "CAMBODIA_UPLAND_STUDY"
+      ],
+      "cas_2025_household_holdings_thousands": 187
+    },
+    {
+      "crop_id": "sweet_potato",
+      "name": {
+        "kh": "ដំឡូងជ្វា",
+        "en": "Sweet potato"
+      },
+      "scientific_name": "Ipomoea batatas",
+      "category": "root_tuber",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        90,
+        150
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "planting",
+          "confidence": "low",
+          "note": "Often suitable in cooler/drier months where soil moisture or irrigation is available."
+        },
+        {
+          "season": "wet_season",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting",
+          "confidence": "low",
+          "note": "Possible with well-drained soil; avoid waterlogging."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 3,
+          "end_month": 6,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Harvest generally follows 3–5 months after planting; actual months depend on planting date."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 lists sweet potato among Cambodian root and tuber crops; national month-specific calendar not located."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "taro",
+      "name": {
+        "kh": "ត្រាវ",
+        "en": "Taro"
+      },
+      "scientific_name": "Colocasia esculenta",
+      "category": "root_tuber",
+      "life_cycle": "annual_or_perennial",
+      "typical_growing_duration_days": [
+        180,
+        300
+      ],
+      "planting_windows": [
+        {
+          "season": "wet_season",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "planting",
+          "confidence": "low",
+          "note": "Moisture-demanding crop; local water availability is important."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 11,
+          "end_month": 4,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Harvest commonly follows a long growing period; local practice varies."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 lists taro among root and tuber crops; calendar is indicative only."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "soybean",
+      "name": {
+        "kh": "សណ្តែកសៀង",
+        "en": "Soybean"
+      },
+      "scientific_name": "Glycine max",
+      "category": "legume_oilseed",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        100,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "upland_wet",
+          "start_month": 6,
+          "end_month": 7,
+          "activity": "sowing",
+          "confidence": "medium",
+          "note": "Cambodian upland study reports late June to mid-July sowing for soybean in its study system."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Possible second-season crop where moisture/irrigation permits."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "upland_wet",
+          "start_month": 10,
+          "end_month": 11,
+          "activity": "harvest",
+          "confidence": "medium",
+          "note": "Cambodian upland study reports mid-October to mid-November harvest."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": 3,
+          "end_month": 4,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Indicative dry-season harvest; verify locally."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Variety, day length and water supply affect duration."
+      ],
+      "evidence_source_ids": [
+        "CAMBODIA_UPLAND_STUDY",
+        "FAO_GIEWS_CURRENT"
+      ]
+    },
+    {
+      "crop_id": "mung_bean",
+      "name": {
+        "kh": "សណ្តែកបាយ",
+        "en": "Mung bean"
+      },
+      "scientific_name": "Vigna radiata",
+      "category": "legume",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        60,
+        90
+      ],
+      "planting_windows": [
+        {
+          "season": "late_wet_or_post_rice",
+          "start_month": 10,
+          "end_month": 1,
+          "activity": "sowing",
+          "confidence": "medium",
+          "note": "Can fit after rice or as a short-duration dry-season crop where residual moisture is adequate."
+        },
+        {
+          "season": "dry_irrigated",
+          "start_month": 2,
+          "end_month": 3,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Possible with irrigation; avoid treating as universal national timing."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 1,
+          "end_month": 4,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Usually about 2–3 months after sowing; multiple pickings may occur."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "FAO GIEWS notes farmers shifted some rice land to mung bean in dry-season conditions; no single national calendar."
+      ],
+      "evidence_source_ids": [
+        "FAO_GIEWS_CURRENT",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "peanut",
+      "name": {
+        "kh": "សណ្តែកដី",
+        "en": "Groundnut / Peanut"
+      },
+      "scientific_name": "Arachis hypogaea",
+      "category": "legume_oilseed",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        90,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Indicative rainfed window; local soil drainage and variety matter."
+        },
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Possible in suitable irrigated or residual-moisture systems."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 8,
+          "end_month": 11,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Typically around 3–4 months after planting; align with actual sowing date."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Crop included as a common regional field crop; Cambodia-specific national calendar requires local verification."
+      ],
+      "evidence_source_ids": [
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "sesame",
+      "name": {
+        "kh": "ល្ង",
+        "en": "Sesame"
+      },
+      "scientific_name": "Sesamum indicum",
+      "category": "oilseed",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        80,
+        110
+      ],
+      "planting_windows": [
+        {
+          "season": "late_wet_or_receding_rain",
+          "start_month": 8,
+          "end_month": 10,
+          "activity": "sowing",
+          "confidence": "medium",
+          "note": "Often fitted to receding rains or post-rice/upland windows; avoid waterlogged fields."
+        },
+        {
+          "season": "dry_season",
+          "start_month": 11,
+          "end_month": 1,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Possible where residual moisture is adequate."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 11,
+          "end_month": 3,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Usually around 3 months after planting; actual window depends on sowing date."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "FAO GIEWS reports sesame as a crop farmers may choose instead of dry-season rice in some areas."
+      ],
+      "evidence_source_ids": [
+        "FAO_GIEWS_CURRENT",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "yardlong_bean",
+      "name": {
+        "kh": "សណ្តែកគួរ",
+        "en": "Yardlong bean"
+      },
+      "scientific_name": "Vigna unguiculata subsp. sesquipedalis",
+      "category": "vegetable_legume",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        45,
+        70
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "sowing",
+          "confidence": "high",
+          "note": "Primary open-field vegetable season."
+        },
+        {
+          "season": "hot_dry_off_season",
+          "start_month": 3,
+          "end_month": 5,
+          "activity": "sowing",
+          "confidence": "medium",
+          "note": "Off-season production is possible with suitable technologies and water."
+        },
+        {
+          "season": "wet_off_season",
+          "start_month": 6,
+          "end_month": 10,
+          "activity": "sowing",
+          "confidence": "medium",
+          "note": "Off-season production is possible with raised beds, drainage and crop protection."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "repeated_picking",
+          "confidence": "medium",
+          "note": "Pods are picked repeatedly after first harvest; planting date and management determine exact timing."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Cambodia research documents yardlong bean production in cool-dry, hot-dry and wet-season systems."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "wing_bean",
+      "name": {
+        "kh": "សណ្តែកស្លាប",
+        "en": "Winged bean"
+      },
+      "scientific_name": "Psophocarpus tetragonolobus",
+      "category": "vegetable_legume",
+      "life_cycle": "annual_or_short_perennial",
+      "typical_growing_duration_days": [
+        90,
+        150
+      ],
+      "planting_windows": [
+        {
+          "season": "wet_season",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Warm-season crop; support and drainage may be needed."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 8,
+          "end_month": 12,
+          "activity": "repeated_picking",
+          "confidence": "low",
+          "note": "Harvest depends on whether pods, leaves, roots or seeds are used."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Reported in CAS 2025 vegetable household data."
+      ],
+      "evidence_source_ids": [
+        "CAS2025"
+      ]
+    },
+    {
+      "crop_id": "cowpea",
+      "name": {
+        "kh": "សណ្តែកព្រៃ",
+        "en": "Cowpea"
+      },
+      "scientific_name": "Vigna unguiculata",
+      "category": "legume",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        60,
+        100
+      ],
+      "planting_windows": [
+        {
+          "season": "wet_or_receding_rain",
+          "start_month": 6,
+          "end_month": 9,
+          "activity": "sowing",
+          "confidence": "low",
+          "note": "Broad tropical field-crop window; local variety and moisture matter."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": 9,
+          "end_month": 12,
+          "activity": "harvest",
+          "confidence": "low",
+          "note": "Usually 2–3 months after sowing; exact timing depends on use and variety."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Included as an additional locally relevant legume; not separately calendar-verified by CAS."
+      ],
+      "evidence_source_ids": [
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "sugarcane",
+      "name": {
+        "kh": "អំពៅ",
+        "en": "Sugarcane"
+      },
+      "scientific_name": "Saccharum officinarum",
+      "category": "industrial",
+      "life_cycle": "perennial_grass",
+      "typical_growing_duration_days": [
+        300,
+        540
+      ],
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 4,
+          "end_month": 7,
+          "activity": "planting_setts",
+          "confidence": "medium",
+          "note": "Planting around reliable rainfall is common; irrigated planting may differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "dry_season",
+          "start_month": 11,
+          "end_month": 4,
+          "activity": "mature_cane_harvest",
+          "confidence": "low",
+          "note": "Harvest timing depends on ratoon/plant crop, mill schedules and variety."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records sugarcane as an industrial crop but does not provide a national planting/harvest calendar."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        10,
+        18
+      ]
+    },
+    {
+      "crop_id": "water_spinach",
+      "name": {
+        "kh": "ត្រកួន",
+        "en": "Water spinach"
+      },
+      "scientific_name": "Ipomoea aquatica",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        25,
+        45
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        },
+        {
+          "season": "warm_wet",
+          "start_month": 5,
+          "end_month": 9,
+          "activity": "possible_sowing",
+          "confidence": "low",
+          "note": "Can be grown in warmer/wetter conditions if drainage and pest pressure are managed."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage.",
+        "CAS 2025 reports water convolvulus as the most frequently reported vegetable among the listed vegetables."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "chinese_kale",
+      "name": {
+        "kh": "ខាត់ណា",
+        "en": "Chinese kale"
+      },
+      "scientific_name": "Brassica oleracea",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        45,
+        70
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "lettuce",
+      "name": {
+        "kh": "សាឡាត់",
+        "en": "Lettuce"
+      },
+      "scientific_name": "Lactuca sativa",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        35,
+        65
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "spinach",
+      "name": {
+        "kh": "ស្ពៃតឿ",
+        "en": "Amaranth greens / spinach-type greens"
+      },
+      "scientific_name": "Amaranthus spp.",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        25,
+        45
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "watercress",
+      "name": {
+        "kh": "ជន្លក់ទឹក",
+        "en": "Watercress"
+      },
+      "scientific_name": "Nasturtium officinale",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        30,
+        60
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "cucumber",
+      "name": {
+        "kh": "ត្រសក់",
+        "en": "Cucumber"
+      },
+      "scientific_name": "Cucumis sativus",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        45,
+        70
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "eggplant",
+      "name": {
+        "kh": "ត្រប់",
+        "en": "Eggplant"
+      },
+      "scientific_name": "Solanum melongena",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        70,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "chili",
+      "name": {
+        "kh": "ម្ទេស",
+        "en": "Chili pepper"
+      },
+      "scientific_name": "Capsicum annuum",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        75,
+        150
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "pumpkin",
+      "name": {
+        "kh": "ល្ពៅ",
+        "en": "Pumpkin"
+      },
+      "scientific_name": "Cucurbita moschata",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        90,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "winter_squash",
+      "name": {
+        "kh": "ឃ្លោក / ត្រឡាច",
+        "en": "Squash / Winter squash"
+      },
+      "scientific_name": "Cucurbita spp.",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        75,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "watermelon",
+      "name": {
+        "kh": "ឪឡឹក",
+        "en": "Watermelon"
+      },
+      "scientific_name": "Citrullus lanatus",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        70,
+        100
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "green_garlic",
+      "name": {
+        "kh": "ខ្ទឹមស្លឹក",
+        "en": "Green garlic"
+      },
+      "scientific_name": "Allium sativum",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        45,
+        75
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "cauliflower",
+      "name": {
+        "kh": "ផ្កាខាត់ណា",
+        "en": "Cauliflower"
+      },
+      "scientific_name": "Brassica oleracea var. botrytis",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        70,
+        100
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage.",
+        "Cambodia field research documents off-season tomato and brassica production under appropriate practices."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "tomato",
+      "name": {
+        "kh": "ប៉េងប៉ោះ",
+        "en": "Tomato"
+      },
+      "scientific_name": "Solanum lycopersicum",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        75,
+        120
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage.",
+        "Cambodia field research documents off-season tomato and brassica production under appropriate practices."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "cabbage",
+      "name": {
+        "kh": "ស្ពៃក្តោប",
+        "en": "Cabbage"
+      },
+      "scientific_name": "Brassica oleracea var. capitata",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        75,
+        110
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage.",
+        "Cambodia field research documents off-season tomato and brassica production under appropriate practices."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "PLOS_VEG_2026"
+      ]
+    },
+    {
+      "crop_id": "carrot",
+      "name": {
+        "kh": "ការ៉ុត",
+        "en": "Carrot"
+      },
+      "scientific_name": "Daucus carota",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        75,
+        110
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "radish",
+      "name": {
+        "kh": "ឆៃថាវ",
+        "en": "Radish"
+      },
+      "scientific_name": "Raphanus sativus",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        30,
+        60
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "okra",
+      "name": {
+        "kh": "ពោតបារាំង",
+        "en": "Okra"
+      },
+      "scientific_name": "Abelmoschus esculentus",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        50,
+        70
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        },
+        {
+          "season": "warm_wet",
+          "start_month": 5,
+          "end_month": 9,
+          "activity": "possible_sowing",
+          "confidence": "low",
+          "note": "Can be grown in warmer/wetter conditions if drainage and pest pressure are managed."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "ivy_gourd",
+      "name": {
+        "kh": "ត្រឡាចព្រៃ / ត្រសក់ព្រៃ",
+        "en": "Ivy gourd"
+      },
+      "scientific_name": "Coccinia grandis",
+      "category": "vegetable",
+      "life_cycle": "annual",
+      "typical_growing_duration_days": [
+        90,
+        150
+      ],
+      "planting_windows": [
+        {
+          "season": "cool_dry",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "preferred_open_field_planting",
+          "confidence": "high",
+          "months": [
+            "November",
+            "December",
+            "January",
+            "February"
+          ],
+          "note": "Primary rainfed vegetable season in the Cambodia study; irrigation may extend production."
+        },
+        {
+          "season": "warm_wet",
+          "start_month": 5,
+          "end_month": 9,
+          "activity": "possible_sowing",
+          "confidence": "low",
+          "note": "Can be grown in warmer/wetter conditions if drainage and pest pressure are managed."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "crop_cycle",
+          "start_month": null,
+          "end_month": null,
+          "activity": "harvest_after_maturity",
+          "confidence": "medium",
+          "note": "Harvest approximately the stated duration after sowing; staggered picking for some crops."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Typical short-cycle vegetable; days are indicative and vary by cultivar, temperature and harvest stage."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "lemongrass",
+      "name": {
+        "kh": "គល់ស្លឹកគ្រៃ",
+        "en": "Lemongrass"
+      },
+      "scientific_name": "Cymbopogon citratus",
+      "category": "spice_herb",
+      "life_cycle": "perennial_herb",
+      "typical_growing_duration_days": [
+        90,
+        150
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "repeated_or_mature_harvest",
+          "start_month": null,
+          "end_month": null,
+          "activity": "repeated_harvest",
+          "confidence": "low",
+          "note": "Harvest timing depends on maturity, management and intended plant part; no single national month window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        1,
+        3
+      ]
+    },
+    {
+      "crop_id": "ginger",
+      "name": {
+        "kh": "ខ្ញី",
+        "en": "Ginger"
+      },
+      "scientific_name": "Zingiber officinale",
+      "category": "spice_herb",
+      "life_cycle": "annual_or_perennial",
+      "typical_growing_duration_days": [
+        240,
+        300
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 4,
+          "end_month": 6,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "dry_season",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "rhizome_harvest",
+          "confidence": "low",
+          "note": "Often harvested after foliage senescence; exact months depend on planting date and variety."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "turmeric",
+      "name": {
+        "kh": "រមៀត",
+        "en": "Turmeric"
+      },
+      "scientific_name": "Curcuma longa",
+      "category": "spice_herb",
+      "life_cycle": "annual_or_perennial",
+      "typical_growing_duration_days": [
+        210,
+        300
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 4,
+          "end_month": 6,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "dry_season",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "rhizome_harvest",
+          "confidence": "low",
+          "note": "Often harvested after foliage senescence; exact months depend on planting date and variety."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "mint",
+      "name": {
+        "kh": "ជីអង្កាម",
+        "en": "Mint"
+      },
+      "scientific_name": "Mentha spp.",
+      "category": "spice_herb",
+      "life_cycle": "perennial_herb",
+      "typical_growing_duration_days": [
+        60,
+        90
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 11,
+          "end_month": 2,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "repeated_or_mature_harvest",
+          "start_month": null,
+          "end_month": null,
+          "activity": "repeated_harvest",
+          "confidence": "low",
+          "note": "Harvest timing depends on maturity, management and intended plant part; no single national month window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        1,
+        3
+      ]
+    },
+    {
+      "crop_id": "betel_leaf",
+      "name": {
+        "kh": "ម្លូ",
+        "en": "Betel leaf"
+      },
+      "scientific_name": "Piper betle",
+      "category": "spice_herb",
+      "life_cycle": "perennial_vine",
+      "typical_growing_duration_days": [
+        180,
+        365
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "repeated_or_mature_harvest",
+          "start_month": null,
+          "end_month": null,
+          "activity": "repeated_harvest",
+          "confidence": "low",
+          "note": "Harvest timing depends on maturity, management and intended plant part; no single national month window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "black_pepper",
+      "name": {
+        "kh": "ម្រេច",
+        "en": "Black pepper"
+      },
+      "scientific_name": "Piper nigrum",
+      "category": "spice_herb",
+      "life_cycle": "perennial_vine",
+      "typical_growing_duration_days": [
+        900,
+        1460
+      ],
+      "planting_windows": [
+        {
+          "season": "establishment",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting_or_cuttings",
+          "confidence": "low",
+          "note": "Establish with reliable moisture; protected/irrigated planting can differ."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "repeated_or_mature_harvest",
+          "start_month": null,
+          "end_month": null,
+          "activity": "repeated_harvest",
+          "confidence": "low",
+          "note": "Harvest timing depends on maturity, management and intended plant part; no single national month window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records this crop among Cambodian spices, condiments, aromatic or medicinal plants where applicable.",
+        "Calendar is indicative; province- and production-system-specific data are limited."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "banana",
+      "name": {
+        "kh": "ចេក",
+        "en": "Banana"
+      },
+      "scientific_name": "Musa spp.",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": [
+        240,
+        450
+      ],
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting_suckers_or_tissue_culture",
+          "confidence": "medium",
+          "note": "Reliable moisture supports establishment; irrigated planting may occur throughout the year."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "year_round_after_establishment",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "bunch_harvest",
+          "confidence": "low",
+          "note": "Bananas can produce successive bunches after establishment; not a single annual harvest window."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 reports banana among the most widely grown permanent crops."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        1,
+        3
+      ],
+      "cas_2025_household_holdings_thousands": 545
+    },
+    {
+      "crop_id": "mango",
+      "name": {
+        "kh": "ស្វាយ",
+        "en": "Mango"
+      },
+      "scientific_name": "Mangifera indica",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "late_dry_to_early_wet",
+          "start_month": 3,
+          "end_month": 6,
+          "activity": "fruit_harvest",
+          "confidence": "medium",
+          "note": "Common broad Cambodian mango harvest period; cultivar and province can shift it."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "CAS 2025 identifies mango as one of Cambodia's most widely grown fruits and reports strong province-to-province differences."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        2,
+        4
+      ],
+      "cas_2025_household_holdings_thousands": 465
+    },
+    {
+      "crop_id": "jackfruit",
+      "name": {
+        "kh": "ខ្នុរ",
+        "en": "Jackfruit"
+      },
+      "scientific_name": "Artocarpus heterophyllus",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 3,
+          "end_month": 8,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 169
+    },
+    {
+      "crop_id": "coconut",
+      "name": {
+        "kh": "ដូង",
+        "en": "Coconut"
+      },
+      "scientific_name": "Cocos nucifera",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "year_round",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "nut_harvest",
+          "confidence": "low",
+          "note": "Coconut may be harvested repeatedly through the year after establishment; maturity depends on use and cultivar."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 546
+    },
+    {
+      "crop_id": "papaya",
+      "name": {
+        "kh": "ល្ហុង",
+        "en": "Papaya"
+      },
+      "scientific_name": "Carica papaya",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": [
+        180,
+        300
+      ],
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "after_establishment",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "repeated_fruit_harvest",
+          "confidence": "low",
+          "note": "Repeated harvesting after first fruit set; timing depends on cultivar and management."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        1,
+        3
+      ],
+      "cas_2025_household_holdings_thousands": 73
+    },
+    {
+      "crop_id": "guava",
+      "name": {
+        "kh": "ត្របែក",
+        "en": "Guava"
+      },
+      "scientific_name": "Psidium guajava",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "multiple_flushes",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "fruit_harvest",
+          "confidence": "low",
+          "note": "Can produce multiple crops/flushes depending on cultivar and pruning."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 28
+    },
+    {
+      "crop_id": "custard_apple",
+      "name": {
+        "kh": "ទៀប",
+        "en": "Custard apple"
+      },
+      "scientific_name": "Annona squamosa",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 5,
+          "end_month": 9,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 80
+    },
+    {
+      "crop_id": "milk_fruit",
+      "name": {
+        "kh": "ផ្លែទឹកដោះ",
+        "en": "Star apple / Milk fruit"
+      },
+      "scientific_name": "Chrysophyllum cainito",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 11,
+          "end_month": 3,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 29
+    },
+    {
+      "crop_id": "durian",
+      "name": {
+        "kh": "ធុរេន",
+        "en": "Durian"
+      },
+      "scientific_name": "Durio zibethinus",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "hot_dry_to_early_wet",
+          "start_month": 4,
+          "end_month": 7,
+          "activity": "fruit_harvest",
+          "confidence": "low",
+          "note": "Indicative for Cambodian/nearby tropical production; local cultivar and altitude strongly affect timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 reports durian as a cultivated Cambodian fruit; harvest window requires local validation."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 25
+    },
+    {
+      "crop_id": "longan",
+      "name": {
+        "kh": "មៀន",
+        "en": "Longan"
+      },
+      "scientific_name": "Dimocarpus longan",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "mid_to_late_wet",
+          "start_month": 6,
+          "end_month": 9,
+          "activity": "fruit_harvest",
+          "confidence": "low",
+          "note": "Indicative only; cultivar and location affect flowering and harvest."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records longan as a cultivated fruit."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 46
+    },
+    {
+      "crop_id": "lime_lemon",
+      "name": {
+        "kh": "ក្រូចឆ្មារ",
+        "en": "Lime / Lemon"
+      },
+      "scientific_name": "Citrus spp.",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "multiple_flushes",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "fruit_harvest",
+          "confidence": "low",
+          "note": "Often multiple flowering/fruiting flushes; irrigation and cultivar influence timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 90
+    },
+    {
+      "crop_id": "orange",
+      "name": {
+        "kh": "ក្រូចពោធិ៍សាត់ / ក្រូចផ្អែម",
+        "en": "Sweet orange"
+      },
+      "scientific_name": "Citrus sinensis",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 11,
+          "end_month": 3,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "pomelo",
+      "name": {
+        "kh": "ក្រូចថ្លុង",
+        "en": "Pomelo"
+      },
+      "scientific_name": "Citrus maxima",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 8,
+          "end_month": 12,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "sapodilla",
+      "name": {
+        "kh": "ល្មុត",
+        "en": "Sapodilla / Chico"
+      },
+      "scientific_name": "Manilkara zapota",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 1,
+          "end_month": 12,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 9
+    },
+    {
+      "crop_id": "hog_plum",
+      "name": {
+        "kh": "ម្កាក់",
+        "en": "Hog plum"
+      },
+      "scientific_name": "Spondias pinnata",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 7,
+          "end_month": 10,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 10
+    },
+    {
+      "crop_id": "wood_apple",
+      "name": {
+        "kh": "កន្ទួតព្រៃ / ម្នាស់ព្រៃ",
+        "en": "Wood apple"
+      },
+      "scientific_name": "Limonia acidissima",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 11,
+          "end_month": 3,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 16
+    },
+    {
+      "crop_id": "jambolan",
+      "name": {
+        "kh": "ជម្ពូ",
+        "en": "Jambolan / Java plum"
+      },
+      "scientific_name": "Syzygium cumini",
+      "category": "fruit",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "species_and_province_dependent",
+          "start_month": 5,
+          "end_month": 8,
+          "activity": "fruit_or_product_harvest",
+          "confidence": "low",
+          "note": "Broad indicative harvest season only; varieties, altitude, rainfall and management can shift timing."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "cas_2025_household_holdings_thousands": 31
+    },
+    {
+      "crop_id": "cashew",
+      "name": {
+        "kh": "ស្វាយចន្ទី",
+        "en": "Cashew"
+      },
+      "scientific_name": "Anacardium occidentale",
+      "category": "nut",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "planting_seedlings",
+          "confidence": "medium",
+          "note": "Plant young trees near the onset of reliable rains; established orchards flower and fruit seasonally."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "dry_season",
+          "start_month": 2,
+          "end_month": 5,
+          "activity": "nut_harvest",
+          "confidence": "medium",
+          "note": "Cambodian cashew harvest is generally in the late dry season; exact timing varies by cultivar and province."
+        }
+      ],
+      "calendar_confidence": "medium",
+      "notes": [
+        "Major Cambodian perennial crop; CAS 2025 reports extensive area and strong concentration in the Plateau and Mountainous zone.",
+        "The listed harvest months are a broad seasonal guide, not a guaranteed province-level calendar."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ],
+      "years_to_first_harvest": [
+        2,
+        4
+      ],
+      "cas_2025_household_holdings_thousands": 202
+    },
+    {
+      "crop_id": "rubber",
+      "name": {
+        "kh": "កៅស៊ូ",
+        "en": "Rubber tree"
+      },
+      "scientific_name": "Hevea brasiliensis",
+      "category": "plantation_or_flower",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "after_maturity",
+          "start_month": null,
+          "end_month": null,
+          "activity": "latex_tapping",
+          "confidence": "low",
+          "note": "Latex tapping begins only after trees reach tapping maturity; tapping schedules depend on rainfall, tree age and management."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 records rubber as a major permanent crop. It is not harvested like an annual fruit crop."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "oil_palm",
+      "name": {
+        "kh": "ដូងប្រេង",
+        "en": "Oil palm"
+      },
+      "scientific_name": "Elaeis guineensis",
+      "category": "plantation_or_flower",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "after_maturity",
+          "start_month": null,
+          "end_month": null,
+          "activity": "fresh_fruit_bunch_harvest",
+          "confidence": "low",
+          "note": "Repeated bunch harvesting after trees reach maturity; no single national harvest season assigned."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Permanent crop: planting is usually best timed around reliable rains; established trees may fruit/produce in a different season.",
+        "Do not treat fruiting/harvest months as planting months."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "jasmine_flower",
+      "name": {
+        "kh": "ផ្កាម្លិះ",
+        "en": "Jasmine"
+      },
+      "scientific_name": "Jasminum sambac",
+      "category": "plantation_or_flower",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "repeated_flowering",
+          "start_month": null,
+          "end_month": null,
+          "activity": "flower_picking",
+          "confidence": "low",
+          "note": "Jasmine is a perennial flowering shrub; flowers may be picked repeatedly after establishment. No fixed nationwide planting/harvest season assigned."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "Jasmine is not a 2–3 month annual crop. A Cambodian farmer case reports repeated daily picking after establishment; this is anecdotal, not a national calendar."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    },
+    {
+      "crop_id": "areca_nut",
+      "name": {
+        "kh": "គ្រាប់ម្លូ",
+        "en": "Areca nut / Betel nut"
+      },
+      "scientific_name": "Areca catechu",
+      "category": "plantation",
+      "life_cycle": "perennial",
+      "typical_growing_duration_days": null,
+      "planting_windows": [
+        {
+          "season": "early_wet",
+          "start_month": 5,
+          "end_month": 7,
+          "activity": "new_planting",
+          "confidence": "medium",
+          "note": "Common establishment window around the onset of reliable rains; irrigated planting may be possible outside this window."
+        }
+      ],
+      "harvest_windows": [
+        {
+          "season": "after_maturity",
+          "start_month": null,
+          "end_month": null,
+          "activity": "nut_harvest",
+          "confidence": "low",
+          "note": "Repeated harvest after palms mature; no national calendar assigned."
+        }
+      ],
+      "calendar_confidence": "low",
+      "notes": [
+        "CAS 2025 collected betel nut among edible nut crops, but it was less widely grown than cashew."
+      ],
+      "evidence_source_ids": [
+        "CAS2025",
+        "FAO_ECOCROP"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "CAS2025",
+      "title": "Cambodia Agriculture Survey 2025",
+      "publisher": "National Institute of Statistics, Ministry of Planning; Ministry of Agriculture, Forestry and Fisheries; FAO technical support",
+      "url": "https://nis.gov.kh/wp-content/uploads/2026/11/CAS2025_en.pdf",
+      "published": "2026",
+      "use": "National evidence for commonly cultivated crop names, crop categories, and relative prevalence. The survey covers the 2024-07-01 to 2025-06-30 reference period and reports 42 priority crops."
+    },
+    {
+      "source_id": "FAO_GIEWS_2025",
+      "title": "Cambodia GIEWS Country Brief, 25 August 2025",
+      "publisher": "FAO Global Information and Early Warning System",
+      "url": "https://www.fao.org/giews/countrybrief/country/KHM/pdf_archive/KHM_Archive.pdf",
+      "published": "2025-08-25",
+      "use": "Cambodia rice and maize season calendar and year-to-year variability."
+    },
+    {
+      "source_id": "FAO_GIEWS_CURRENT",
+      "title": "FAO GIEWS Country Brief: Cambodia",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/giews/countrybrief/country.jsp?code=KHM",
+      "published": "2026",
+      "use": "Current context on wet-season rice, dry-season rice, and maize seasons."
+    },
+    {
+      "source_id": "PLOS_VEG_2026",
+      "title": "Grow against the flow: The impact of off-season vegetable production in Cambodia",
+      "publisher": "PLOS ONE / World Vegetable Center authors",
+      "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0350969",
+      "published": "2026-09-16",
+      "use": "Cambodia vegetable production seasons: cool-dry November-February, hot-dry March-May, wet June-October; evidence for off-season yardlong bean, tomato and brassica production."
+    },
+    {
+      "source_id": "FAO_TROPICAL_SOILS",
+      "title": "Management of tropical sandy soils for sustainable agriculture",
+      "publisher": "FAO",
+      "url": "https://www.fao.org/4/ag125e/ag125e07.htm",
+      "published": null,
+      "use": "Cambodia seasonal framing: early wet April-July, main wet July-October, dry November-March; rainfall and field conditions vary."
+    },
+    {
+      "source_id": "CAMBODIA_UPLAND_STUDY",
+      "title": "Diachronic assessment of soil organic C and N dynamics under long-term no-till cropping systems in the tropical upland of Cambodia",
+      "publisher": "SOIL (Copernicus)",
+      "url": "https://soil.copernicus.org/articles/10/699/2024/soil-10-699-2024.html",
+      "published": "2024",
+      "use": "Cambodian upland study reports maize, upland rice and soybean commonly seeded late June to mid-July and harvested mid-October to mid-November; cassava planted early May and harvested around 10 months later."
+    },
+    {
+      "source_id": "GEOGLAM_CALENDAR",
+      "title": "GEOGLAM Crop Monitor Sub-National Crop Calendars, version 1.4",
+      "publisher": "GEOGLAM / Zenodo",
+      "url": "https://doi.org/10.5281/zenodo.18763008",
+      "published": "2026-02-24",
+      "use": "Sub-national calendar reference for rice and maize, grouped into four Cambodian regions. CC BY 4.0."
+    },
+    {
+      "source_id": "FAO_ECOCROP",
+      "title": "FAO ECOCROP",
+      "publisher": "FAO",
+      "url": "https://ecocrop.apps.fao.org/ecocrop/srv/en/home",
+      "published": null,
+      "use": "Reference for crop identity and ecological requirements; not used as a verified Cambodia-specific planting calendar."
+    },
+    {
+      "source_id": "IRRI_RICE_TODAY_2026",
+      "title": "Cambodia’s remarkable rice transformation: From recovery to resilience and the road ahead",
+      "publisher": "International Rice Research Institute / Rice Today",
+      "url": "https://ricetoday.irri.org/cambodias-remarkable-rice-transformation-from-recovery-to-resilience-and-the-road-ahead/",
+      "published": "2026-11-19",
+      "use": "Cambodia's officially released variety counts and maturity groups; traditional landrace conservation; CAR14 and CAR15 resistance traits."
+    },
+    {
+      "source_id": "MDPI_CAMBODIA_RICE_2022",
+      "title": "Grain Yield and Gross Return above Fertilizer Cost with Parameters Relating to the Quality of White Rice Cultivated in Rainfed Paddy Fields in Cambodia",
+      "publisher": "Sustainability (MDPI)",
+      "url": "https://www.mdpi.com/2071-1050/14/17/10708",
+      "published": "2022",
+      "use": "Cambodian field-study variety list and observed days from sowing to harvest for early- and medium-maturing varieties."
+    },
+    {
+      "source_id": "EUROCHAM_CAMBODIA_RICE_2023",
+      "title": "Sourcing from Cambodia: Rice",
+      "publisher": "EuroCham Cambodia",
+      "url": "https://eurocham-cambodia.org/wp-content/uploads/2025/10/bdb23-sourcing-from-cambodia-rice-2023.pdf",
+      "published": "2023",
+      "use": "Commercial rice-group descriptions and market grouping for Phka Malis family, Sen Kra Ob, Sen Pidao, Phka Khey and Phka Chan Sen Sar."
+    },
+    {
+      "source_id": "JICA_CAMBODIA_RICE_2012",
+      "title": "Data Collection Survey on Selecting the Processed Foods to be Focused On and Promoting Foreign Direct Investment in the Food Business in the Kingdom of Cambodia",
+      "publisher": "Japan International Cooperation Agency (JICA)",
+      "url": "https://openjicareport.jica.go.jp/pdf/12066940_01.pdf",
+      "published": "2012",
+      "use": "Priority rice-variety list, maturity/flowering categories, aromatic and photoperiod-sensitivity information."
+    },
+    {
+      "source_id": "CARDI_RICE_VARIETIES",
+      "title": "Cambodian Agricultural Research and Development Institute (CARDI) rice variety information",
+      "publisher": "Cambodian Agricultural Research and Development Institute / MAFF-hosted document",
+      "url": "https://server.maff.gov.kh/parse/files/myAppId5hD7ypUYw61sTqML/19e8771f6612949dde9f4ddc2fc19190_1503147149.pdf",
+      "published": null,
+      "use": "CARDI variety classifications and photoperiod-sensitive rice groups; supporting reference for variety identity and maturity group."
+    },
+    {
+      "source_id": "ACIAR_CAMBODIA_UPLAND_TECH_2007",
+      "title": "Improved technology packages for upland crops in Cambodia: Technical methods demonstration manual",
+      "publisher": "Australian Centre for International Agricultural Research (ACIAR) / Cambodian research partners",
+      "url": "https://www.aciar.gov.au/sites/default/files/legacy/node/8441/Cambodian%20technology%20booklet.pdf",
+      "published": "2007",
+      "use": "Cambodia field-trial evidence and variety names for maize, mungbean, soybean, sesame and peanut. Trial evaluation does not necessarily mean current widespread commercial adoption."
+    },
+    {
+      "source_id": "CAMBODIA_CASSAVA_HANDBOOK_2015",
+      "title": "Cassava Handbook",
+      "publisher": "Cambodian cassava sector / national technical partners",
+      "url": "https://lib.ncdd.gov.kh/storage/app/public/test_library/CAT_21461_1/2015-Cassava%20handbook-en.pdf",
+      "published": "2015",
+      "use": "Descriptions of cassava varieties including KU50, Rayong 1 and Huay Bong 60; use variety descriptions as technical references, not a current province-level adoption ranking."
+    },
+    {
+      "source_id": "CASSAVA_ASIA_REVIEW_2020",
+      "title": "Cassava breeding and agronomy in Asia: 50 years of history and future directions",
+      "publisher": "Breeding Science",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7272245/",
+      "published": "2020",
+      "use": "Reports cassava varieties used in Cambodia, including KU50/KM94, Huay Bong 60, Rayong 5, Rayong 72, Rayong 60/KM60, Rayong 9, Rayong 11, KM419, and local landraces Damloung Kor and Damloung Mi."
+    },
+    {
+      "source_id": "CAMBODIA_MUNGBEAN_TRIAL_2023",
+      "title": "Evaluation of Mungbean Varieties for Adaptation to Rice-Based Cropping Systems and Profitability in North-West Cambodia",
+      "publisher": "Journal of Agricultural Science",
+      "url": "https://www.ccsenet.org/journal/index.php/jas/article/view/0/49345",
+      "published": "2023",
+      "use": "Northwest Cambodia mungbean study identifies KPS-2 and DX-208 as the two most commonly grown varieties in Battambang and evaluates additional released varieties."
+    },
+    {
+      "source_id": "AKP_MAFF_MAIZE_2026",
+      "title": "Cambodia Unveils Homegrown Climate-Resilient Hybrid Maize Varieties",
+      "publisher": "Agence Kampuchea Presse (AKP)",
+      "url": "https://www.akp.gov.kh/post/detail/365967",
+      "published": "2026-03-26",
+      "use": "MAFF announcement of hybrid maize lines BH-3577 and BH-4187 as varieties expected to be officially released; retain status as announced/pending release unless later confirmation is found."
+    },
+    {
+      "source_id": "CAMBODIA_MAIZE_BNT5666_2018",
+      "title": "New hybrid corn seed to be ready for use next year",
+      "publisher": "Tourism Cambodia, reporting on General Directorate of Agriculture and KOPIA",
+      "url": "https://www.tourismcambodia.com/news/localnews/26176/new-hybrid-corn-seed-to-be-ready-for-use-next-year.htm",
+      "published": "2018-07-23",
+      "use": "Reports the Cambodian-developed BNT-5666 hybrid and imported Pacific-999 and LVN-10 varieties; historical reporting, not confirmation of current seed availability."
+    }
+  ],
+  "implementation_notes": [
+    "Use crop_id as a stable key; do not use translated names as database keys.",
+    "Store crop names in separate Khmer and English columns or JSONB translations.",
+    "Store crop varieties and variety-specific growth stages in separate tables.",
+    "Keep province-specific planting calendars separate from the national crop record.",
+    "Use null when no credible national month or duration is available; do not substitute a guessed month.",
+    "CAS 2025 is a prevalence and crop-list source, not a complete agronomic calendar.",
+    "Have Cambodian agronomists or provincial extension officers validate low-confidence entries before using them for farmer recommendations.",
+    "Rice varieties are stored in the top-level rice_varieties array and reference a broad rice crop through crop_id; do not duplicate them as separate crop records.",
+    "A null typical_growing_duration_days means no sufficiently reliable variety-specific duration was assigned; do not infer one from the broad rice crop calendar.",
+    "Khmer cultivar spellings marked needs_local_verification are working transliterations and should be checked with CARDI, seed labels or provincial extension officers before public display.",
+    "Observed days from sowing to harvest are study-specific ranges, not guaranteed maturity dates; photoperiod-sensitive varieties should be tracked using actual planting date and local flowering observations.",
+    "The rice_varieties list is a research-backed starter catalogue, not a complete inventory of Cambodia’s officially released varieties or traditional landraces.",
+    "Use crop_varieties for all crop-specific variety records; crop_id must match an existing crops[].crop_id.",
+    "Do not assume every trial-evaluated or historically reported variety is currently sold or widely planted in Cambodia.",
+    "Keep typical_growing_duration_days null where the cited source does not provide a defensible full-cycle duration; days to flowering are not days to maturity.",
+    "For varieties with status announced_pending_release, verify official registration and seed availability before showing them as selectable commercial seed.",
+    "Do not use variety records alone to change Ceres deterministic NDVI decision thresholds or trigger alerts."
+  ],
+  "crop_varieties": [
+    {
+      "variety_id": "phka_rumduol",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "ផ្ការំដួល",
+        "en": "Phka Rumduol"
+      },
+      "khmer_name_status": "source_name_transliteration_reviewed",
+      "general_group": "premium_aromatic",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "JICA_CAMBODIA_RICE_2012",
+        "IRRI_RICE_TODAY_2026",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Premium fragrant Cambodian rice; long slender grain and soft cooked texture. Photoperiod-sensitive; do not treat the observed flowering calendar as a fixed number of days."
+      ],
+      "typical_growing_duration_days": [
+        120,
+        150
+      ]
+    },
+    {
+      "variety_id": "phka_rumdeng",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "ផ្ការំដេង",
+        "en": "Phka Rumdeng"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "premium_aromatic",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Member of the premium fragrant Phka Malis family; medium-duration and photoperiod-sensitive in published variety classifications."
+      ],
+      "typical_growing_duration_days": [
+        120,
+        150
+      ]
+    },
+    {
+      "variety_id": "phka_romeat",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "ផ្ការំអាត",
+        "en": "Phka Romeat"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "premium_aromatic",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Member of the premium fragrant Phka Malis family; medium-duration and photoperiod-sensitive in published variety classifications."
+      ],
+      "typical_growing_duration_days": [
+        120,
+        150
+      ]
+    },
+    {
+      "variety_id": "neang_malis",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "នាងម៉ាលីស",
+        "en": "Neang Malis"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "premium_aromatic",
+      "maturity_group": "unknown",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "market_listed",
+      "confidence": "low",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023"
+      ],
+      "notes": [
+        "Listed as part of the Phka Malis premium fragrant family in market material; a reliable variety-specific duration and photoperiod classification were not found."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "sen_kra_ob",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "សែនក្រអូប",
+        "en": "Sen Kra Ob"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "fragrant",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated"
+      ],
+      "variety_status": "improved_variety",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Fragrant long-grain rice associated with dry-season production; Cambodian field study reported 102–112 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        102,
+        112
+      ]
+    },
+    {
+      "variety_id": "sen_pidao",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": "សែនពិដោរ",
+        "en": "Sen Pidao"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "fragrant",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Fragrant variety associated with dry-season systems; field study reported 105–111 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        105,
+        111
+      ]
+    },
+    {
+      "variety_id": "phka_khey",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "ផ្កាខ្ញី",
+        "en": "Phka Khey"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "premium_white",
+      "maturity_group": "unknown",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "market_listed",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023"
+      ],
+      "notes": [
+        "Medium-grain, non-fragrant premium white rice; source romanization is Phka Khey. Variety-specific duration was not established in the sources."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "phka_chan_sen_sar",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "ផ្កាចន្ទសែនសារ",
+        "en": "Phka Chan Sen Sar"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "premium_white",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "EUROCHAM_CAMBODIA_RICE_2023",
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Non-fragrant premium white rice. Listed as a medium-duration Cambodian variety; published sources vary slightly in romanized spelling (Chan Sen Sar / Chansensar / Chan Sen Sor)."
+      ],
+      "typical_growing_duration_days": [
+        120,
+        150
+      ]
+    },
+    {
+      "variety_id": "chulsa",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "ចុលសា",
+        "en": "Chul'sa / Chulasa"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "short_duration",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated",
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Early-maturing variety; field study reported 99 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        99,
+        99
+      ]
+    },
+    {
+      "variety_id": "ir504",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "IR504"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "short_duration",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated",
+        "main_wet"
+      ],
+      "variety_status": "introduced_variety",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Introduced variety used in Cambodian rice systems; field study reported a 105–138 day sowing-to-harvest range."
+      ],
+      "typical_growing_duration_days": [
+        105,
+        138
+      ]
+    },
+    {
+      "variety_id": "ir66",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "IR66"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "short_duration",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated",
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "JICA_CAMBODIA_RICE_2012",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Early-maturing, non-aromatic variety; field study reported 94 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        94,
+        94
+      ]
+    },
+    {
+      "variety_id": "car14",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "CAR14"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "improved_stress_tolerant",
+      "maturity_group": "unknown",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet",
+        "dry_irrigated"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "IRRI_RICE_TODAY_2026"
+      ],
+      "notes": [
+        "Improved variety bred for blast and drought resistance. A dependable variety-specific sowing-to-harvest duration was not established in the sources used here."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "car15",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "CAR15"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "short_duration",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "main_wet",
+        "dry_irrigated"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "IRRI_RICE_TODAY_2026",
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Short-duration improved variety; field study reported 93–107 days from sowing to harvest. IRRI reports blast resistance and moderate brown planthopper resistance."
+      ],
+      "typical_growing_duration_days": [
+        93,
+        107
+      ]
+    },
+    {
+      "variety_id": "jasmine_85",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": null,
+        "en": "Jasmine 85"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "fragrant",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated",
+        "main_wet"
+      ],
+      "variety_status": "introduced_variety",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Recorded in Cambodian field research; 107 days from sowing to harvest in the cited study. Do not assume the same calendar in every province."
+      ],
+      "typical_growing_duration_days": [
+        107,
+        107
+      ]
+    },
+    {
+      "variety_id": "om5451",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "OM5451"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "short_duration",
+      "maturity_group": "short",
+      "photoperiod_sensitive": false,
+      "seasons": [
+        "dry_irrigated",
+        "main_wet"
+      ],
+      "variety_status": "introduced_variety",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Field study reported 95–102 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        95,
+        102
+      ]
+    },
+    {
+      "variety_id": "srop_ngar",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "Srop Ngar"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "traditional_local",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional/improved local variety recorded in Cambodian field research; 129 days from sowing to harvest in the cited study."
+      ],
+      "typical_growing_duration_days": [
+        129,
+        129
+      ]
+    },
+    {
+      "variety_id": "thmor_krim",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "ថ្មរក្រម",
+        "en": "Thmor Krim"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "traditional_local",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional variety recorded in Cambodian field research; 128 days from sowing to harvest in the cited study."
+      ],
+      "typical_growing_duration_days": [
+        128,
+        128
+      ]
+    },
+    {
+      "variety_id": "ka_ngork_pong",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "កាណកពង",
+        "en": "Ka Ngork Pong"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "traditional_local",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional variety recorded in Cambodian field research; study reported 125–152 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        125,
+        152
+      ]
+    },
+    {
+      "variety_id": "krasang_teap",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "ក្រសាំងទាប",
+        "en": "Krasang Teap"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "traditional_local",
+      "maturity_group": "long",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional variety recorded in Cambodian field research; study reported 154–158 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        154,
+        158
+      ]
+    },
+    {
+      "variety_id": "malis_chin",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": null,
+        "en": "Malis Chin"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "traditional_local",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional variety recorded in Cambodian field research; study reported 123 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        123,
+        123
+      ]
+    },
+    {
+      "variety_id": "neang_krim",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "នាងគ្រីម",
+        "en": "Neang Krim"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "traditional_local",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": null,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "traditional_local",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "MDPI_CAMBODIA_RICE_2022"
+      ],
+      "notes": [
+        "Traditional variety recorded in Cambodian field research; study reported 130 days from sowing to harvest."
+      ],
+      "typical_growing_duration_days": [
+        130,
+        130
+      ]
+    },
+    {
+      "variety_id": "riang_chey",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": "រៀងជ័យ",
+        "en": "Riang Chey"
+      },
+      "khmer_name_status": "needs_local_verification",
+      "general_group": "long_duration",
+      "maturity_group": "long",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "JICA_CAMBODIA_RICE_2012",
+        "CARDI_RICE_VARIETIES"
+      ],
+      "notes": [
+        "Officially promoted medium/late-to-late variety in Cambodian rice references; photoperiod-sensitive lowland type. Do not assign a universal fixed duration from the sources available."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "car4",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "CAR4"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "long_duration",
+      "maturity_group": "long",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "JICA_CAMBODIA_RICE_2012",
+        "CARDI_RICE_VARIETIES"
+      ],
+      "notes": [
+        "Officially listed late-maturing Cambodian variety; exact duration not assigned here."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "car6",
+      "crop_id": "rice_non_aromatic",
+      "name": {
+        "km": null,
+        "en": "CAR6"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "long_duration",
+      "maturity_group": "long",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "officially_released",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "JICA_CAMBODIA_RICE_2012",
+        "CARDI_RICE_VARIETIES"
+      ],
+      "notes": [
+        "Officially listed late-maturing Cambodian variety; exact duration not assigned here."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "phka_rumchek",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": null,
+        "en": "Phka Rumchek"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "aromatic_medium",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "improved_variety",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CARDI_RICE_VARIETIES"
+      ],
+      "notes": [
+        "CARDI reference groups this among medium-duration, photoperiod-sensitive aromatic wet-season varieties; no fixed day range assigned."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "phka_rumchang",
+      "crop_id": "rice_aromatic",
+      "name": {
+        "km": null,
+        "en": "Phka Rumchang"
+      },
+      "khmer_name_status": "not_verified_in_sources",
+      "general_group": "aromatic_medium",
+      "maturity_group": "medium",
+      "photoperiod_sensitive": true,
+      "seasons": [
+        "main_wet"
+      ],
+      "variety_status": "improved_variety",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CARDI_RICE_VARIETIES"
+      ],
+      "notes": [
+        "CARDI reference groups this among medium-duration, photoperiod-sensitive aromatic wet-season varieties; no fixed day range assigned."
+      ],
+      "typical_growing_duration_days": null
+    },
+    {
+      "variety_id": "sar_chey",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "Sar Chey"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in a Cambodia upland-crop variety evaluation; the cited trial reports days to flowering, not a validated sowing-to-harvest duration."
+      ]
+    },
+    {
+      "variety_id": "loeung_mongkul",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "Loeung Mongkul"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in a Cambodia upland-crop variety evaluation; do not infer a full maturity duration from flowering data."
+      ]
+    },
+    {
+      "variety_id": "bnt_5666",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "BNT-5666"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "historically_reported",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CAMBODIA_MAIZE_BNT5666_2018"
+      ],
+      "notes": [
+        "Reported as a Cambodian-developed hybrid maize line in 2018; verify current seed registration and availability locally."
+      ]
+    },
+    {
+      "variety_id": "bh_3577",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "BH-3577"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "announced_pending_release",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "AKP_MAFF_MAIZE_2026"
+      ],
+      "notes": [
+        "MAFF announcement in March 2026 described this as a homegrown hybrid expected to be officially released; do not label it officially released without updated confirmation."
+      ]
+    },
+    {
+      "variety_id": "bh_4187",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "BH-4187"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "announced_pending_release",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "AKP_MAFF_MAIZE_2026"
+      ],
+      "notes": [
+        "MAFF announcement in March 2026 described this as a homegrown hybrid expected to be officially released; do not label it officially released without updated confirmation."
+      ]
+    },
+    {
+      "variety_id": "pacific_999",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "Pacific-999"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "historically_reported_imported",
+      "confidence": "low",
+      "evidence_source_ids": [
+        "CAMBODIA_MAIZE_BNT5666_2018"
+      ],
+      "notes": [
+        "Mentioned as an imported hybrid in 2018 reporting; current Cambodian availability and adoption are unverified."
+      ]
+    },
+    {
+      "variety_id": "lvn_10",
+      "crop_id": "maize",
+      "name": {
+        "km": null,
+        "en": "LVN-10"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "historically_reported_imported",
+      "confidence": "low",
+      "evidence_source_ids": [
+        "CAMBODIA_MAIZE_BNT5666_2018"
+      ],
+      "notes": [
+        "Mentioned as an imported hybrid in 2018 reporting; current Cambodian availability and adoption are unverified."
+      ]
+    },
+    {
+      "variety_id": "ku50",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "KU50"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020",
+        "CAMBODIA_CASSAVA_HANDBOOK_2015"
+      ],
+      "notes": [
+        "Widely reported in northwest Cambodia. KM94 is a name used in Vietnam; the review notes farmers in Cambodia commonly call KU50 'Malay'. Confirm planting-material identity with suppliers."
+      ],
+      "synonyms": [
+        "Kasetsart 50",
+        "KM94",
+        "Malay"
+      ]
+    },
+    {
+      "variety_id": "huay_bong_60",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Huay Bong 60"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020",
+        "CAMBODIA_CASSAVA_HANDBOOK_2015"
+      ],
+      "notes": [
+        "Thai-origin variety reported among varieties used in northwest Cambodia."
+      ],
+      "synonyms": [
+        "HB60"
+      ]
+    },
+    {
+      "variety_id": "rayong_5",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Rayong 5"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Thai-origin variety reported among varieties used in northwest Cambodia."
+      ]
+    },
+    {
+      "variety_id": "rayong_72",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Rayong 72"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Thai-origin variety reported among varieties used in northwest Cambodia."
+      ]
+    },
+    {
+      "variety_id": "rayong_60",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Rayong 60"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Reported as Rayong 60/KM60 in the Cambodia variety review."
+      ],
+      "synonyms": [
+        "KM60"
+      ]
+    },
+    {
+      "variety_id": "rayong_9",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Rayong 9"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Thai-origin variety reported among varieties used in northwest Cambodia."
+      ]
+    },
+    {
+      "variety_id": "rayong_11",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "Rayong 11"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Thai-origin variety reported among varieties used in northwest Cambodia."
+      ]
+    },
+    {
+      "variety_id": "km419",
+      "crop_id": "cassava",
+      "name": {
+        "km": null,
+        "en": "KM419"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "reported_in_cambodia",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Vietnam-origin variety reported as used mainly in northeast Cambodia."
+      ]
+    },
+    {
+      "variety_id": "damloung_kor",
+      "crop_id": "cassava",
+      "name": {
+        "km": "ដំឡូងករ",
+        "en": "Damloung Kor"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "local_landrace",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Local cassava landrace mentioned in the Cambodia and Laos review; Khmer spelling should be locally checked."
+      ]
+    },
+    {
+      "variety_id": "damloung_mi",
+      "crop_id": "cassava",
+      "name": {
+        "km": "ដំឡូងមី",
+        "en": "Damloung Mi"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "local_landrace",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CASSAVA_ASIA_REVIEW_2020"
+      ],
+      "notes": [
+        "Local cassava landrace mentioned in the Cambodia and Laos review; Khmer spelling should be locally checked and distinguished from the generic crop name."
+      ]
+    },
+    {
+      "variety_id": "kps_2",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "KPS-2"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "commonly_grown_in_battambang",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023"
+      ],
+      "notes": [
+        "The 2023 northwest Cambodia study identifies KPS-2 as one of the two varieties most commonly grown in Battambang. The study reports pod-shattering resistance but smaller seed size than DX-208."
+      ]
+    },
+    {
+      "variety_id": "dx_208",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "DX-208"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "commonly_grown_in_battambang",
+      "confidence": "high",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023"
+      ],
+      "notes": [
+        "The 2023 northwest Cambodia study identifies DX-208 as one of the two varieties most commonly grown in Battambang. It reports larger seed size but greater pod-shattering tendency than KPS-2."
+      ]
+    },
+    {
+      "variety_id": "cmb_1",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "CMB-1"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023",
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Included among released mungbean varieties evaluated in the northwest Cambodia study."
+      ]
+    },
+    {
+      "variety_id": "cmb_2",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "CMB-2"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023"
+      ],
+      "notes": [
+        "Included among released mungbean varieties evaluated in the northwest Cambodia study."
+      ]
+    },
+    {
+      "variety_id": "cmb_3",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "CMB-3"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023"
+      ],
+      "notes": [
+        "Included among released mungbean varieties evaluated in the northwest Cambodia study."
+      ]
+    },
+    {
+      "variety_id": "cardi_chey",
+      "crop_id": "mung_bean",
+      "name": {
+        "km": null,
+        "en": "CARDI Chey"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "released_variety_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "CAMBODIA_MUNGBEAN_TRIAL_2023",
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "A CARDI mungbean variety name appearing in Cambodian variety trial references; verify current seed availability."
+      ]
+    },
+    {
+      "variety_id": "ag_314",
+      "crop_id": "soybean",
+      "name": {
+        "km": null,
+        "en": "AG-314"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; the cited source reports days to flowering, not a confirmed full crop duration."
+      ]
+    },
+    {
+      "variety_id": "nakorn_sawan_1",
+      "crop_id": "soybean",
+      "name": {
+        "km": null,
+        "en": "Nakorn Sawan No. 1"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; current commercial use is not established by this source."
+      ]
+    },
+    {
+      "variety_id": "sukhothai_2",
+      "crop_id": "soybean",
+      "name": {
+        "km": null,
+        "en": "Sukhothai No. 2"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; current commercial use is not established by this source."
+      ]
+    },
+    {
+      "variety_id": "kum_5016",
+      "crop_id": "sesame",
+      "name": {
+        "km": null,
+        "en": "KUM-5016"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; days to flowering in the trial should not be mistaken for total maturity duration."
+      ]
+    },
+    {
+      "variety_id": "lngor_sar",
+      "crop_id": "sesame",
+      "name": {
+        "km": null,
+        "en": "Lngor Sar"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; local spelling and current seed availability should be confirmed."
+      ]
+    },
+    {
+      "variety_id": "kbal_rolong",
+      "crop_id": "peanut",
+      "name": {
+        "km": null,
+        "en": "Kbal Rolong"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; source reports days to flowering, not total maturity duration."
+      ]
+    },
+    {
+      "variety_id": "kbal_chruohn",
+      "crop_id": "peanut",
+      "name": {
+        "km": null,
+        "en": "Kbal Chruohn"
+      },
+      "typical_growing_duration_days": null,
+      "variety_status": "trial_evaluated",
+      "confidence": "medium",
+      "evidence_source_ids": [
+        "ACIAR_CAMBODIA_UPLAND_TECH_2007"
+      ],
+      "notes": [
+        "Listed in Cambodia upland-crop variety evaluation; source reports days to flowering, not total maturity duration."
+      ]
+    }
+  ]
+}
